@@ -961,6 +961,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
           <label class="tool-check"><input type="checkbox" id="show-wpt" checked> Waypoints</label>
           <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
           <label class="tool-check"><input type="checkbox" id="traffic"> Road traffic</label>
+          <label class="tool-check"><input type="checkbox" id="radar"> Weather radar</label>
           <label class="tool-check strong"><input type="checkbox" id="ais-on" checked> AIS vessels</label>
           <select id="ais-filter" aria-label="AIS vessel filter">
             <option value="all">All vessels</option>
@@ -2240,7 +2241,7 @@ function renderAisStatus() {
 
 // ------------------------------------------------------------ chart
 var map = null, routeLayers = [], casings = [], wptLayer = null, wptMarkers = [],
-  trafficLayer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
+  trafficLayer = null, radarLayer = null, radarOn = false, radarTimer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
 var selected = -1, searchQuery = "", showWpt = true, showNames = false, trafficOn = false;
 
 function setChartStatus(msg) {
@@ -2253,6 +2254,9 @@ function initChart() {
   var trafficPane = map.createPane("trafficPane");
   trafficPane.style.zIndex = "350";
   trafficPane.style.pointerEvents = "none";
+  var radarPane = map.createPane("radarPane");
+  radarPane.style.zIndex = "340";
+  radarPane.style.pointerEvents = "none";
 
   var NOAA = "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/";
   function wms(svc, attr) {
@@ -2329,6 +2333,12 @@ function initChart() {
 
   trafficLayer = L.tileLayer("https://mt1.google.com/vt/lyrs=h,traffic&x={x}&y={y}&z={z}",
     { attribution: "Traffic © Google", maxZoom: 18, opacity: 0.9, pane: "trafficPane" });
+
+  // NEXRAD composite radar (Iowa Environmental Mesonet tiles, US coverage).
+  radarLayer = L.tileLayer(
+    "https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?t={t}",
+    { attribution: "Radar: NEXRAD via Iowa Environmental Mesonet", maxZoom: 18,
+      maxNativeZoom: 10, opacity: 0.65, pane: "radarPane", t: Date.now() });
 
   aisLayer = L.layerGroup();
   aisLayer.addTo(map);
@@ -2570,6 +2580,19 @@ function applyWaypoints() {
     }
   });
 }
+function applyRadar() {
+  if (!map || !radarLayer) return;
+  if (radarOn) {
+    radarLayer.options.t = Date.now();
+    if (!map.hasLayer(radarLayer)) radarLayer.addTo(map);
+    if (!radarTimer) radarTimer = setInterval(function () {
+      radarLayer.options.t = Date.now(); radarLayer.redraw();
+    }, 300000); // refresh every 5 minutes
+  } else {
+    if (map.hasLayer(radarLayer)) map.removeLayer(radarLayer);
+    if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
+  }
+}
 function applyTraffic() {
   if (!map || !trafficLayer) return;
   if (trafficOn) { if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map); }
@@ -2642,6 +2665,9 @@ function init() {
   });
   $("show-names").addEventListener("change", function () {
     showNames = this.checked; applyWaypoints();
+  });
+  $("radar").addEventListener("change", function () {
+    radarOn = this.checked; applyRadar();
   });
   $("traffic").addEventListener("change", function () {
     trafficOn = this.checked; applyTraffic();
