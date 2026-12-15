@@ -897,6 +897,10 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
   background:var(--bg);color:var(--text);font-size:14px;cursor:pointer}
 .tool-check{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:8px 2px;cursor:pointer;min-height:40px}
 .tool-check.strong{font-weight:600}
+.tool-group{border:1px solid var(--border);border-radius:10px;padding:6px 10px 4px}
+.tool-title{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-items:center}
+.tool-grid .tool-btn,.tool-grid select{min-height:38px;margin:4px 0}
 .tool-check input{width:19px;height:19px;accent-color:var(--accent)}
 #ais-filter{padding:8px 10px;min-height:40px;border:1px solid var(--border);border-radius:8px;
   background:var(--bg);color:var(--text);font-size:14px}
@@ -956,23 +960,39 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
         <div class="aside-meta" id="route-meta"></div>
         <div class="chart-status" id="chart-status" role="status" style="display:none"></div>
         <input type="search" id="search" placeholder="Search routes…" aria-label="Search routes">
-        <div class="tool-row">
-          <button type="button" class="tool-btn" id="show-all">Show all</button>
-          <label class="tool-check"><input type="checkbox" id="show-wpt" checked> Waypoints</label>
-          <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
-          <label class="tool-check"><input type="checkbox" id="traffic"> Road traffic</label>
-          <label class="tool-check"><input type="checkbox" id="radar"> Weather radar</label>
-          <label class="tool-check strong"><input type="checkbox" id="ais-on" checked> AIS vessels</label>
-          <select id="ais-filter" aria-label="AIS vessel filter">
-            <option value="all">All vessels</option>
-            <option value="commercial">Commercial only</option>
-            <option value="moving">Moving only</option>
-          </select>
+        <div class="tool-group">
+          <div class="tool-title">Routes</div>
+          <div class="tool-grid">
+            <label class="tool-check strong"><input type="checkbox" id="show-routes" checked> Show routes</label>
+            <label class="tool-check"><input type="checkbox" id="show-wpt" checked> Waypoints</label>
+            <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
+            <button type="button" class="tool-btn" id="show-all">Zoom to all</button>
+          </div>
+        </div>
+        <div class="tool-group">
+          <div class="tool-title">Weather &amp; hazards</div>
+          <div class="tool-grid">
+            <label class="tool-check"><input type="checkbox" id="radar"> Weather radar</label>
+            <label class="tool-check"><input type="checkbox" id="whale"> Right whale speed zones</label>
+          </div>
+        </div>
+        <div class="tool-group">
+          <div class="tool-title">Traffic</div>
+          <div class="tool-grid">
+            <label class="tool-check strong"><input type="checkbox" id="ais-on" checked> AIS vessels</label>
+            <select id="ais-filter" aria-label="AIS vessel filter">
+              <option value="all">All vessels</option>
+              <option value="commercial">Commercial only</option>
+              <option value="moving">Moving only</option>
+            </select>
+            <label class="tool-check"><input type="checkbox" id="traffic"> Road traffic</label>
+          </div>
         </div>
         <div class="info-box" id="ais-status" role="status"></div>
         <div class="info-box" id="traffic-note" style="display:none">
           Live road traffic is drawn on the chart — green is flowing, orange and red are slow. Zoom in to see it on the roads.
         </div>
+        <div class="info-box" id="whale-note" style="display:none" role="status"></div>
         <div class="sel-route num" id="sel-route" style="display:none"></div>
       </div>
       <div class="route-list" id="route-list"></div>
@@ -2241,8 +2261,8 @@ function renderAisStatus() {
 
 // ------------------------------------------------------------ chart
 var map = null, routeLayers = [], casings = [], wptLayer = null, wptMarkers = [],
-  trafficLayer = null, radarLayer = null, radarOn = false, radarTimer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
-var selected = -1, searchQuery = "", showWpt = true, showNames = false, trafficOn = false;
+  trafficLayer = null, radarLayer = null, whaleLayer = null, whaleOn = false, whaleLoaded = false, radarOn = false, radarTimer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
+var selected = -1, searchQuery = "", showWpt = true, showRoutes = true, showNames = false, trafficOn = false;
 
 function setChartStatus(msg) {
   var el = $("chart-status");
@@ -2254,6 +2274,8 @@ function initChart() {
   var trafficPane = map.createPane("trafficPane");
   trafficPane.style.zIndex = "350";
   trafficPane.style.pointerEvents = "none";
+  var whalePane = map.createPane("whalePane");
+  whalePane.style.zIndex = "345";
   var radarPane = map.createPane("radarPane");
   radarPane.style.zIndex = "340";
   radarPane.style.pointerEvents = "none";
@@ -2525,16 +2547,16 @@ function renderRouteList() {
 function applyRouteStyles() {
   if (!map) return;
   routeLayers.forEach(function (line, j) {
-    var hit = !searchQuery || ROUTES[j].name.toLowerCase().indexOf(searchQuery) >= 0;
+    var hit = showRoutes && (!searchQuery || ROUTES[j].name.toLowerCase().indexOf(searchQuery) >= 0);
     if (hit) { if (!map.hasLayer(line)) line.addTo(map); }
     else if (map.hasLayer(line)) map.removeLayer(line);
     line.setStyle({ weight: j === selected ? 6 : 3,
       opacity: selected < 0 || j === selected ? 0.98 : 0 });
   });
   casings.forEach(function (casing, j) {
-    casing.setStyle({ opacity: j === selected ? 0.9 : 0 });
+    casing.setStyle({ opacity: showRoutes && j === selected ? 0.9 : 0 });
   });
-  if (selected >= 0) {
+  if (selected >= 0 && showRoutes) {
     casings[selected].bringToFront();
     routeLayers[selected].bringToFront();
     var row = document.querySelector('[data-route="' + selected + '"]');
@@ -2554,7 +2576,13 @@ function setSelected(i) {
   renderRouteList();
   applyRouteStyles();
 }
+function setRoutesVisible(on) {
+  showRoutes = on;
+  var cb = $("show-routes"); if (cb) cb.checked = on;
+  applyRouteStyles();
+}
 function selectRoute(i) {
+  if (!showRoutes) setRoutesVisible(true);
   setSelected(i);
   if (map && routeLayers[i]) map.fitBounds(routeLayers[i].getBounds().pad(0.08));
 }
@@ -2579,6 +2607,100 @@ function applyWaypoints() {
       entry.marker.unbindTooltip();
     }
   });
+}
+// ---------------------------------------------------- right whale speed zones
+// NOAA Fisheries / NEFSC ArcGIS feature services. SMAs are mandatory 10-kt
+// zones for vessels 65 ft+ (seasonal); DMAs / Slow Zones are voluntary and
+// short-lived. Boundaries are approximate, not the official regulatory record.
+var WHALE_ARC = "https://services2.arcgis.com/C8EMgrsFcRFL6LrL/arcgis/rest/services/";
+var WHALE_SMA_URL = WHALE_ARC + "Seasonal_Management_Areas/FeatureServer/3";
+var WHALE_DMA_SVC = WHALE_ARC + "NEFSC_Dynamic_Management_Areas/FeatureServer";
+function whaleQuery(layerUrl) {
+  return fetchJson(layerUrl + "/query?where=1%3D1&outFields=*&outSR=4326&f=geojson", 20000)
+    .then(function (g) {
+      if (!g || !g.features) throw new Error("no features");
+      return g.features;
+    });
+}
+function smaActiveNow(p) {
+  var sm = Number(p.st_mo), sd = Number(p.st_day), em = Number(p.end_mo), ed = Number(p.end_day);
+  if (![sm, sd, em, ed].every(isFinite) || !sm || !em) return true; // unknown: show
+  var now = new Date();
+  var md = (now.getMonth() + 1) * 100 + now.getDate();
+  var a = sm * 100 + sd, b = em * 100 + ed;
+  return a <= b ? (md >= a && md <= b) : (md >= a || md <= b);
+}
+var MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function whaleDate(v) {
+  if (v == null || v === "") return null;
+  var n = Number(v);
+  var d = isFinite(n) && n > 1e9 ? new Date(n < 1e12 ? n * 1000 : n) : new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short",
+    day: "numeric", year: "numeric" }).format(d);
+}
+function pickProp(p, re) {
+  for (var k in p) if (re.test(k) && p[k] != null && p[k] !== "") return p[k];
+  return null;
+}
+function loadWhaleZones() {
+  whaleLayer = L.layerGroup();
+  var note = $("whale-note");
+  var counts = { sma: 0, dma: 0, smaErr: false, dmaErr: false };
+  function finish() {
+    var parts = [];
+    parts.push(counts.smaErr ? "Seasonal zones: could not load." :
+      "Seasonal (mandatory, red): " + counts.sma + " active now.");
+    parts.push(counts.dmaErr ? "Slow Zones/DMAs: could not load." :
+      "Slow Zones/DMAs (voluntary, yellow dashed): " + counts.dma + " active.");
+    note.innerHTML = esc(parts.join(" ")) + " 10 kn or less; mandatory for vessels 65 ft and up in " +
+      "seasonal zones. Approximate boundaries, not the official record — check NOAA Fisheries " +
+      "before you rely on them.";
+  }
+  var smaP = whaleQuery(WHALE_SMA_URL).then(function (feats) {
+    feats = feats.filter(function (f) { return smaActiveNow(f.properties || {}); });
+    counts.sma = feats.length;
+    L.geoJSON({ type: "FeatureCollection", features: feats }, {
+      pane: "whalePane",
+      style: { color: "#d62828", weight: 2, fillColor: "#d62828", fillOpacity: 0.18 },
+      onEachFeature: function (f, layer) {
+        var p = f.properties || {};
+        var when = (p.st_mo && p.end_mo) ? MONTHS[+p.st_mo] + " " + p.st_day + " – " +
+          MONTHS[+p.end_mo] + " " + p.end_day : "";
+        layer.bindPopup("<b>" + esc(p.zone_name || "Seasonal Management Area") + "</b><br>" +
+          "Mandatory 10 kn or less, vessels 65 ft+" + (when ? "<br>" + esc(when) : ""));
+      }
+    }).addTo(whaleLayer);
+  }).catch(function () { counts.smaErr = true; });
+  var dmaP = fetchJson(WHALE_DMA_SVC + "?f=json", 20000).then(function (svc) {
+    var layers = (svc && svc.layers) || [];
+    var id = layers.length ? layers[0].id : 0;
+    return whaleQuery(WHALE_DMA_SVC + "/" + id);
+  }).then(function (feats) {
+    counts.dma = feats.length;
+    L.geoJSON({ type: "FeatureCollection", features: feats }, {
+      pane: "whalePane",
+      style: { color: "#e6a700", weight: 2, dashArray: "6 4", fillColor: "#ffd23f", fillOpacity: 0.22 },
+      onEachFeature: function (f, layer) {
+        var p = f.properties || {};
+        var name = pickProp(p, /^(name|zone_name|dma_name|zone)$/i) || "Right Whale Slow Zone / DMA";
+        var exp = whaleDate(pickProp(p, /expir|end_?date|expire/i));
+        layer.bindPopup("<b>" + esc(String(name)) + "</b><br>Voluntary 10 kn or less" +
+          (exp ? "<br>Expires " + esc(exp) : ""));
+      }
+    }).addTo(whaleLayer);
+  }).catch(function () { counts.dmaErr = true; });
+  return Promise.all([smaP, dmaP]).then(function () { finish(); whaleLoaded = true; });
+}
+function applyWhale() {
+  if (!map) return;
+  var note = $("whale-note");
+  note.style.display = whaleOn ? "" : "none";
+  if (!whaleOn) { if (whaleLayer && map.hasLayer(whaleLayer)) map.removeLayer(whaleLayer); return; }
+  if (!whaleLayer) {
+    note.textContent = "Loading right whale speed zones…";
+    loadWhaleZones().then(function () { if (whaleOn) whaleLayer.addTo(map); });
+  } else if (!map.hasLayer(whaleLayer)) whaleLayer.addTo(map);
 }
 function applyRadar() {
   if (!map || !radarLayer) return;
@@ -2659,12 +2781,19 @@ function init() {
     renderRouteList();
     applyRouteStyles();
   });
-  $("show-all").addEventListener("click", showAll);
+  $("show-all").addEventListener("click", function () {
+    if (!showRoutes) setRoutesVisible(true);
+    showAll();
+  });
+  $("show-routes").addEventListener("change", function () { setRoutesVisible(this.checked); });
   $("show-wpt").addEventListener("change", function () {
     showWpt = this.checked; applyWaypoints();
   });
   $("show-names").addEventListener("change", function () {
     showNames = this.checked; applyWaypoints();
+  });
+  $("whale").addEventListener("change", function () {
+    whaleOn = this.checked; applyWhale();
   });
   $("radar").addEventListener("change", function () {
     radarOn = this.checked; applyRadar();
