@@ -2412,10 +2412,7 @@ function stripButtonsHtml() {
     '<button type="button" class="head-btn" data-action="picker">⚙ Choose stations</button>' +
     '<button type="button" class="head-btn" data-action="refresh"' +
       (dashState.loading ? " disabled" : "") + ">" +
-      (dashState.loading ? "Refreshing…" : "↻ Refresh") + "</button>" +
-    '<button type="button" class="head-btn" data-action="save" ' +
-      'title="Download this dashboard as one HTML file you can open in any browser">' +
-      "⬇ Save HTML copy</button></div>";
+      (dashState.loading ? "Refreshing…" : "↻ Refresh") + "</button></div>";
 }
 function stripGroupHtml(title, cardsHtml, count, meta, withButtons, withToggle) {
   if (!count) return "";
