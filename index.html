@@ -1738,43 +1738,77 @@ function portsWind(st) {
   }).catch(function () { return out; });
 }
 
-// Buoy/tower and airport winds via the NWS observations API (CORS-open;
-// NDBC's own files and NOAA Aviation Weather send no CORS headers, so a
-// plain HTML file cannot read those). Speeds arrive in km/h. The NWS
-// sometimes leaves the parsed wind fields null on an airport report
-// (Block Island, verified Dec 14, 2026) while still carrying the report
-// text, so fall back to the wind group in that text — knots and degrees
-// true FROM, "VRB" when variable. The report text itself is never shown.
-function nwsWind(st) {
+// Read one NWS observation's wind into a station; false if it carries none.
+function nwsWindFrom(out, p) {
+  function val(k) { return p[k] && typeof p[k].value === "number" ? p[k].value : null; }
+  var raw = typeof p.rawMessage === "string"
+    ? p.rawMessage.match(/\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT\b/) : null;
+  var kmh = val("windSpeed");
+  if (kmh == null && !raw) return false;
+  out.ok = true;
+  out.windKt = kmh != null ? kmh * 0.539957 : Number(raw[2]);
+  var gust = val("windGust");
+  out.gustKt = gust != null ? gust * 0.539957
+    : raw && raw[3] != null ? Number(raw[3]) : null;
+  out.windDirDeg = val("windDirection");
+  if (out.windDirDeg == null && raw && raw[1] !== "VRB") out.windDirDeg = Number(raw[1]);
+  out.observedAt = p.timestamp || null;
+  return true;
+}
+function windLabelDir(out) {
+  if (out.windKt === 0) { out.windDirDeg = null; out.windDirCompass = "calm"; }
+  else if (out.windDirDeg != null) out.windDirCompass = compass(out.windDirDeg);
+  else out.windDirCompass = "variable";
+  return out;
+}
+// NWS: the newest of the last few reports that actually carries wind. A tower or
+// buoy report sometimes arrives with the wind fields empty (BUZM3, Dec 16, 2026:
+// three hours in a row), so the latest report alone is not enough.
+function nwsWindRecent(st) {
   var out = baseStation(st, "wind");
-  return fetchJson("https://api.weather.gov/stations/" + st.id + "/observations/latest")
+  return fetchJson("https://api.weather.gov/stations/" + st.id + "/observations?limit=6")
     .then(function (json) {
-      var p = (json && json.properties) || {};
-      function val(k) { return p[k] && typeof p[k].value === "number" ? p[k].value : null; }
-      var raw = typeof p.rawMessage === "string"
-        ? p.rawMessage.match(/\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT\b/) : null;
-      var kmh = val("windSpeed");
-      if (kmh == null && !raw) return out;
-      out.ok = true;
-      out.windKt = kmh != null ? kmh * 0.539957 : Number(raw[2]);
-      var gust = val("windGust");
-      out.gustKt = gust != null ? gust * 0.539957
-        : raw && raw[3] != null ? Number(raw[3]) : null;
-      out.windDirDeg = val("windDirection");
-      if (out.windDirDeg == null && raw && raw[1] !== "VRB") {
-        out.windDirDeg = Number(raw[1]);
+      var feats = (json && json.features) || [];
+      for (var i = 0; i < feats.length; i++) {
+        if (nwsWindFrom(out, (feats[i] && feats[i].properties) || {})) return windLabelDir(out);
       }
-      if (out.windKt === 0) {
-        out.windDirDeg = null;
-        out.windDirCompass = "calm";
-      } else if (out.windDirDeg != null) {
-        out.windDirCompass = compass(out.windDirDeg);
-      } else if (raw && raw[1] === "VRB") {
-        out.windDirCompass = "variable";
-      }
-      out.observedAt = p.timestamp || null;
-      return out;
+      return baseStation(st, "wind");
     }).catch(function () { return out; });
+}
+// NDBC stations (buoys and C-MAN towers such as BUZM3) are also read from NOAA
+// CoastWatch's copy of NDBC's data, by JSONP.
+function cwWind(st) {
+  var q = "/erddap/tabledap/cwwcNDBCMet.json?station,time,WD,WSPD,GST&station=%22" + st.id +
+    "%22&time%3E=now-6hours&WSPD!=NaN&orderByMax(%22time%22)";
+  return fetchJsonp("https://coastwatch.pfeg.noaa.gov" + q, 20000)
+    .catch(function () { return fetchJsonp("https://erddap.ipma.pt" + q, 20000); })
+    .then(function (json) {
+      var row = (((json && json.table) || {}).rows || [])[0];
+      var out = baseStation(st, "wind");
+      if (!row || typeof row[3] !== "number") return out;
+      out.ok = true;
+      out.windKt = row[3] * 1.943844;
+      out.gustKt = typeof row[4] === "number" ? row[4] * 1.943844 : null;
+      out.windDirDeg = typeof row[2] === "number" ? row[2] : null;
+      out.observedAt = row[1];
+      return windLabelDir(out);
+    }).catch(function () { return baseStation(st, "wind"); });
+}
+// Buoy/tower and airport winds via the NWS observations API (CORS-open; NDBC's own
+// files and NOAA Aviation Weather send no CORS headers). Speeds arrive in km/h. The
+// NWS sometimes leaves the parsed wind fields null on an airport report while still
+// carrying the report text, so the wind group in that text is used then. For NDBC
+// station ids the CoastWatch report is read too; the newest report with wind wins.
+function nwsWind(st) {
+  var routes = [nwsWindRecent(st)];
+  if (/^(\d{5}|[A-Z]{4}\d)$/.test(st.id)) routes.push(cwWind(st));
+  return Promise.all(routes).then(function (res) {
+    var best = null;
+    res.forEach(function (r) {
+      if (r && r.ok && (!best || (r.observedAt && Date.parse(r.observedAt) > Date.parse(best.observedAt || 0)))) best = r;
+    });
+    return best || res[0];
+  });
 }
 
 // Visibility. NOAA PORTS sensors report nautical miles directly (CORS-open
