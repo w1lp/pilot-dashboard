@@ -1124,7 +1124,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
 .legend-item{margin-right:8px;white-space:nowrap}
 .sel-route{font-size:14px;font-weight:600}
-.route-list{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.route-list{margin:0 -12px;border-top:1px solid var(--border)}
 .route-details>summary{position:sticky;top:0;z-index:1;background:var(--surface);cursor:pointer;
   font-size:14px;font-weight:700;padding:10px 12px;min-height:44px;display:flex;align-items:center;gap:6px;
   border-bottom:1px solid var(--border);list-style:none;-webkit-user-select:none;user-select:none}
@@ -1183,6 +1183,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
         <div class="aside-meta" id="route-meta">124 routes · 212 waypoints · SEAiq export, Dec 12, 2026</div>
         <div class="chart-status" id="chart-status" role="status" style="display: none;"></div>
         <input type="search" id="search" placeholder="Search routes…" aria-label="Search routes">
+        <div class="route-list" id="route-list"></div>
         <div class="tool-group">
           <div class="tool-title">Routes</div>
           <div class="tool-grid">
@@ -1242,7 +1243,6 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
         <div class="info-box" id="buoy-note" style="display:none" role="status"></div>
         <div class="sel-route num" id="sel-route" style="display:none"></div>
       </div>
-      <div class="route-list" id="route-list"></div>
     </aside>
     <div class="routes-map">
       <div id="map" role="application" aria-label="NOAA nautical chart with pilot routes and waypoints. Tap a route to highlight it; tap again to show all routes." tabindex="0"></div>
