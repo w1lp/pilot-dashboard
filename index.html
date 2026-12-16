@@ -2895,7 +2895,9 @@ function initChart() {
     DynamicParameters: { Parameter: [{ name: "DisplayLightSectors", value: 1 }] } } });
   function wms(svc, attr) {
     return L.tileLayer.wms(NOAA + svc + "/MapServer/exts/MaritimeChartService/WMSServer", {
-      layers: "1,2,3,4,5,6,7,11", format: "image/png", transparent: true,
+      // Layer 11 ("Shallow water pattern") is left out: it cross-hatches shallow water with
+      // diagonal lines that clutter the chart.
+      layers: "1,2,3,4,5,6,7", format: "image/png", transparent: true,
       display_params: CHART_DISPLAY, attribution: attr, maxZoom: 18
     });
   }
