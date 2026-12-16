@@ -1,16 +1,15 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pilot Dash">
+<meta name="apple-mobile-web-app-title" content="Copilot">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
-<title>Northeast Marine Pilot Dashboard</title>
+<title>Copilot Dashboard</title>
 <style>
 /* required styles */
 
@@ -683,9 +682,178 @@ svg.leaflet-image-layer.leaflet-interactive path {
   --amber:#e8a020; --radius:10px;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#0d151b; --surface:#16212a; --text:#e6eef3; --dim:#93a7b4; --border:#2a3a45;
+  :root:not([data-theme="light"]){ --bg:#0d151b; --surface:#16212a; --text:#e6eef3; --dim:#93a7b4; --border:#2a3a45;
     --accent:#5db2e8; --on-accent:#0d151b; --sel:#1d3247; --navy:#0a1f2e; --navy-2:#102c40; }
+  :root:not([data-theme="light"]) .leaflet-tile-pane{filter:brightness(.72) contrast(1.05)}
 }
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0d151b; --surface:#16212a; --text:#e6eef3; --dim:#93a7b4; --border:#2a3a45;
+  --accent:#5db2e8; --on-accent:#0d151b; --sel:#1d3247; --navy:#0a1f2e; --navy-2:#102c40; }
+:root[data-theme="dark"] .leaflet-tile-pane{filter:brightness(.72) contrast(1.05)}
+:root[data-theme="light"]{ color-scheme:light; }
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .station.wind{background:#3a3618;border-color:#5a5426;color:#f1e9a8}
+:root:not([data-theme="light"]) .station.wind.src-ports,:root:not([data-theme="light"]) .station.wind.src-nws{background:#38341a;border-color:#4f4a26}
+:root:not([data-theme="light"]) .station.wind .name,:root:not([data-theme="light"]) .station.wind .unit{color:#d6c97a}
+:root:not([data-theme="light"]) .station.wind .sub{color:#eadf9a}
+:root:not([data-theme="light"]) .station.wind .obs,:root:not([data-theme="light"]) .station.wind.unavailable .big{color:#c2b567}
+:root:not([data-theme="light"]) .station.wind .gust{color:#f0b94a}
+:root:not([data-theme="light"]) .station.seas{background:#173b2e;border-color:#2a5d49;color:#cdeede}
+:root:not([data-theme="light"]) .station.seas .name,:root:not([data-theme="light"]) .station.seas .unit{color:#8fcdb2}
+:root:not([data-theme="light"]) .station.seas .sub{color:#b5e2cd}
+:root:not([data-theme="light"]) .station.seas .obs,:root:not([data-theme="light"]) .station.seas.unavailable .big{color:#7fb59b}
+:root:not([data-theme="light"]) .station.wind.wind-alert,:root:not([data-theme="light"]) .station.wind.wind-alert .name,:root:not([data-theme="light"]) .station.wind.wind-alert .unit,
+:root:not([data-theme="light"]) .station.wind.wind-alert .sub,:root:not([data-theme="light"]) .station.wind.wind-alert .obs,:root:not([data-theme="light"]) .station.wind.wind-alert .gust,
+:root:not([data-theme="light"]) .station.seas.seas-alert,:root:not([data-theme="light"]) .station.seas.seas-alert .name,:root:not([data-theme="light"]) .station.seas.seas-alert .unit,
+:root:not([data-theme="light"]) .station.seas.seas-alert .sub,:root:not([data-theme="light"]) .station.seas.seas-alert .obs,:root:not([data-theme="light"]) .pred.current .cur-alert{color:#ff6b7f}
+:root:not([data-theme="light"]) .station.wind.wind-alert-pink,:root:not([data-theme="light"]) .station.wind.wind-alert-pink .name,:root:not([data-theme="light"]) .station.wind.wind-alert-pink .unit,
+:root:not([data-theme="light"]) .station.wind.wind-alert-pink .sub,:root:not([data-theme="light"]) .station.wind.wind-alert-pink .obs,:root:not([data-theme="light"]) .station.wind.wind-alert-pink .gust,
+:root:not([data-theme="light"]) .station.seas.seas-alert-pink,:root:not([data-theme="light"]) .station.seas.seas-alert-pink .name,:root:not([data-theme="light"]) .station.seas.seas-alert-pink .unit,
+:root:not([data-theme="light"]) .station.seas.seas-alert-pink .sub,:root:not([data-theme="light"]) .station.seas.seas-alert-pink .obs,:root:not([data-theme="light"]) .pred.current .cur-alert-pink{color:#ff7ac0}
+:root:not([data-theme="light"]) .pred.current{background:#1c3a1a;border-color:#3a6b32;color:#dcf0d2}
+:root:not([data-theme="light"]) .pred.current .name,:root:not([data-theme="light"]) .pred.current .unit,:root:not([data-theme="light"]) .pred.current .line,:root:not([data-theme="light"]) .pred.current .obs{color:#a9d19a}
+:root:not([data-theme="light"]) .pred.current .trend{color:#9be07f}
+:root:not([data-theme="light"]) .pred.current .line.next,:root:not([data-theme="light"]) .pred.current .ev-next{color:#eef9e8}
+:root:not([data-theme="light"]) .pred.current.unavailable .big{color:#9cc08c}
+:root:not([data-theme="light"]) .pred.current.measured{background:#2f6f24;border-color:#5bb23f;color:#f0faea}
+:root:not([data-theme="light"]) .pred.current.measured .name,:root:not([data-theme="light"]) .pred.current.measured .unit,:root:not([data-theme="light"]) .pred.current.measured .line,:root:not([data-theme="light"]) .pred.current.measured .obs{color:#d4ecc8}
+:root:not([data-theme="light"]) .pred.current.measured .trend{color:#c8f2b0}
+:root:not([data-theme="light"]) .pred.current.predicted{border-color:#4f8a42}
+:root:not([data-theme="light"]) .vl-cact{background:#2f6f24}
+:root:not([data-theme="light"]) .vl-cpred{background:#1c3a1a}
+:root:not([data-theme="light"]) .pred.tide{background:#245e9e;border-color:#3a74b6}
+:root:not([data-theme="light"]) .vl-tports{background:#123a6a}
+:root:not([data-theme="light"]) .vl-tnoaa{background:#245e9e}
+:root:not([data-theme="light"]) .vl-tpred{background:repeating-linear-gradient(135deg,#27425e 0 3px,#1c3148 3px 6px)}
+:root:not([data-theme="light"]) .pred.tide.predicted{background:repeating-linear-gradient(135deg,#223b55 0 6px,#1b3047 6px 12px);border-color:#5b87b5;color:#cfe1f3}
+:root:not([data-theme="light"]) .pred.tide.predicted .name,:root:not([data-theme="light"]) .pred.tide.predicted .unit,:root:not([data-theme="light"]) .pred.tide.predicted .line,:root:not([data-theme="light"]) .pred.tide.predicted .obs,:root:not([data-theme="light"]) .pred.tide.predicted .trend{color:#a9c4de}
+:root:not([data-theme="light"]) .pred.tide.predicted .line.next{color:#e3effa}
+:root:not([data-theme="light"]) .mbadge.m-live{background:#0f2a1d;color:#8be3b3;border-color:#2fa866}
+:root:not([data-theme="light"]) .mbadge.m-pred{color:#a9c4de;border-color:#5b87b5}
+:root:not([data-theme="light"]) .station.seas.src-model{background:#1f3a30;border-color:#35604d}
+:root:not([data-theme="light"]) .vl-sbuoy{background:#173b2e}
+:root:not([data-theme="light"]) .vl-smodel{background:#1f3a30}
+:root:not([data-theme="light"]) .station.vis{background:#2f3439;border-color:#454c53;color:#d9dee2}
+:root:not([data-theme="light"]) .station.vis.vis-ports{background:#4d555d;border-color:#69737c}
+:root:not([data-theme="light"]) .station.vis.vis-air{background:#23272b;border-color:#363c42}
+:root:not([data-theme="light"]) .vl-ports{background:#4d555d}
+:root:not([data-theme="light"]) .vl-air{background:#23272b}
+:root:not([data-theme="light"]) .station.vis .name,:root:not([data-theme="light"]) .station.vis .unit{color:#aab3ba}
+:root:not([data-theme="light"]) .station.vis .obs,:root:not([data-theme="light"]) .station.vis.unavailable .big{color:#8e989f}
+:root:not([data-theme="light"]) .station.vis.vis-ports .name,:root:not([data-theme="light"]) .station.vis.vis-ports .unit,:root:not([data-theme="light"]) .station.vis.vis-ports .obs{color:#c3cbd1}
+:root:not([data-theme="light"]) .station.vis.vis-alert,:root:not([data-theme="light"]) .station.vis.vis-alert .big{color:#ffd166}
+:root:not([data-theme="light"]) .station.vis.vis-alert-pink,:root:not([data-theme="light"]) .station.vis.vis-alert-pink .big{color:#ff9ad0}
+:root:not([data-theme="light"]) .wpt-label,:root:not([data-theme="light"]) .nm-scale{background:rgba(22,33,42,.85);color:#e6eef3}
+}
+:root[data-theme="dark"] .station.wind{background:#3a3618;border-color:#5a5426;color:#f1e9a8}
+:root[data-theme="dark"] .station.wind.src-ports,:root[data-theme="dark"] .station.wind.src-nws{background:#38341a;border-color:#4f4a26}
+:root[data-theme="dark"] .station.wind .name,:root[data-theme="dark"] .station.wind .unit{color:#d6c97a}
+:root[data-theme="dark"] .station.wind .sub{color:#eadf9a}
+:root[data-theme="dark"] .station.wind .obs,:root[data-theme="dark"] .station.wind.unavailable .big{color:#c2b567}
+:root[data-theme="dark"] .station.wind .gust{color:#f0b94a}
+:root[data-theme="dark"] .station.seas{background:#173b2e;border-color:#2a5d49;color:#cdeede}
+:root[data-theme="dark"] .station.seas .name,:root[data-theme="dark"] .station.seas .unit{color:#8fcdb2}
+:root[data-theme="dark"] .station.seas .sub{color:#b5e2cd}
+:root[data-theme="dark"] .station.seas .obs,:root[data-theme="dark"] .station.seas.unavailable .big{color:#7fb59b}
+:root[data-theme="dark"] .station.wind.wind-alert,:root[data-theme="dark"] .station.wind.wind-alert .name,:root[data-theme="dark"] .station.wind.wind-alert .unit,
+:root[data-theme="dark"] .station.wind.wind-alert .sub,:root[data-theme="dark"] .station.wind.wind-alert .obs,:root[data-theme="dark"] .station.wind.wind-alert .gust,
+:root[data-theme="dark"] .station.seas.seas-alert,:root[data-theme="dark"] .station.seas.seas-alert .name,:root[data-theme="dark"] .station.seas.seas-alert .unit,
+:root[data-theme="dark"] .station.seas.seas-alert .sub,:root[data-theme="dark"] .station.seas.seas-alert .obs,:root[data-theme="dark"] .pred.current .cur-alert{color:#ff6b7f}
+:root[data-theme="dark"] .station.wind.wind-alert-pink,:root[data-theme="dark"] .station.wind.wind-alert-pink .name,:root[data-theme="dark"] .station.wind.wind-alert-pink .unit,
+:root[data-theme="dark"] .station.wind.wind-alert-pink .sub,:root[data-theme="dark"] .station.wind.wind-alert-pink .obs,:root[data-theme="dark"] .station.wind.wind-alert-pink .gust,
+:root[data-theme="dark"] .station.seas.seas-alert-pink,:root[data-theme="dark"] .station.seas.seas-alert-pink .name,:root[data-theme="dark"] .station.seas.seas-alert-pink .unit,
+:root[data-theme="dark"] .station.seas.seas-alert-pink .sub,:root[data-theme="dark"] .station.seas.seas-alert-pink .obs,:root[data-theme="dark"] .pred.current .cur-alert-pink{color:#ff7ac0}
+:root[data-theme="dark"] .pred.current{background:#1c3a1a;border-color:#3a6b32;color:#dcf0d2}
+:root[data-theme="dark"] .pred.current .name,:root[data-theme="dark"] .pred.current .unit,:root[data-theme="dark"] .pred.current .line,:root[data-theme="dark"] .pred.current .obs{color:#a9d19a}
+:root[data-theme="dark"] .pred.current .trend{color:#9be07f}
+:root[data-theme="dark"] .pred.current .line.next,:root[data-theme="dark"] .pred.current .ev-next{color:#eef9e8}
+:root[data-theme="dark"] .pred.current.unavailable .big{color:#9cc08c}
+:root[data-theme="dark"] .pred.current.measured{background:#2f6f24;border-color:#5bb23f;color:#f0faea}
+:root[data-theme="dark"] .pred.current.measured .name,:root[data-theme="dark"] .pred.current.measured .unit,:root[data-theme="dark"] .pred.current.measured .line,:root[data-theme="dark"] .pred.current.measured .obs{color:#d4ecc8}
+:root[data-theme="dark"] .pred.current.measured .trend{color:#c8f2b0}
+:root[data-theme="dark"] .pred.current.predicted{border-color:#4f8a42}
+:root[data-theme="dark"] .vl-cact{background:#2f6f24}
+:root[data-theme="dark"] .vl-cpred{background:#1c3a1a}
+:root[data-theme="dark"] .pred.tide{background:#245e9e;border-color:#3a74b6}
+:root[data-theme="dark"] .vl-tports{background:#123a6a}
+:root[data-theme="dark"] .vl-tnoaa{background:#245e9e}
+:root[data-theme="dark"] .vl-tpred{background:repeating-linear-gradient(135deg,#27425e 0 3px,#1c3148 3px 6px)}
+:root[data-theme="dark"] .pred.tide.predicted{background:repeating-linear-gradient(135deg,#223b55 0 6px,#1b3047 6px 12px);border-color:#5b87b5;color:#cfe1f3}
+:root[data-theme="dark"] .pred.tide.predicted .name,:root[data-theme="dark"] .pred.tide.predicted .unit,:root[data-theme="dark"] .pred.tide.predicted .line,:root[data-theme="dark"] .pred.tide.predicted .obs,:root[data-theme="dark"] .pred.tide.predicted .trend{color:#a9c4de}
+:root[data-theme="dark"] .pred.tide.predicted .line.next{color:#e3effa}
+:root[data-theme="dark"] .mbadge.m-live{background:#0f2a1d;color:#8be3b3;border-color:#2fa866}
+:root[data-theme="dark"] .mbadge.m-pred{color:#a9c4de;border-color:#5b87b5}
+:root[data-theme="dark"] .station.seas.src-model{background:#1f3a30;border-color:#35604d}
+:root[data-theme="dark"] .vl-sbuoy{background:#173b2e}
+:root[data-theme="dark"] .vl-smodel{background:#1f3a30}
+:root[data-theme="dark"] .station.vis{background:#2f3439;border-color:#454c53;color:#d9dee2}
+:root[data-theme="dark"] .station.vis.vis-ports{background:#4d555d;border-color:#69737c}
+:root[data-theme="dark"] .station.vis.vis-air{background:#23272b;border-color:#363c42}
+:root[data-theme="dark"] .vl-ports{background:#4d555d}
+:root[data-theme="dark"] .vl-air{background:#23272b}
+:root[data-theme="dark"] .station.vis .name,:root[data-theme="dark"] .station.vis .unit{color:#aab3ba}
+:root[data-theme="dark"] .station.vis .obs,:root[data-theme="dark"] .station.vis.unavailable .big{color:#8e989f}
+:root[data-theme="dark"] .station.vis.vis-ports .name,:root[data-theme="dark"] .station.vis.vis-ports .unit,:root[data-theme="dark"] .station.vis.vis-ports .obs{color:#c3cbd1}
+:root[data-theme="dark"] .station.vis.vis-alert,:root[data-theme="dark"] .station.vis.vis-alert .big{color:#ffd166}
+:root[data-theme="dark"] .station.vis.vis-alert-pink,:root[data-theme="dark"] .station.vis.vis-alert-pink .big{color:#ff9ad0}
+:root[data-theme="dark"] .wpt-label,:root[data-theme="dark"] .nm-scale{background:rgba(22,33,42,.85);color:#e6eef3}
+
+/* iPhone full-screen (Home Screen app): clear the status bar / notch and give the
+   header buttons a roomier tap area. */
+section.strip{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+@media (pointer:coarse){
+  section.strip .head-btns{gap:8px}
+  section.strip .head-btn{min-height:34px;padding:6px 12px;font-size:13px}
+  section.strip .strip-toggle{min-height:34px}
+}
+.vis-group{margin-top:6px}
+.station.vis{background:#e6e8ea;border-color:#c2c7cc;color:#2b3238}
+.station.vis .name,.station.vis .unit{color:#56616b}
+.station.vis .obs{color:#66717b}
+.station.vis.unavailable .big{color:#66717b}
+.station.vis.vis-alert,.station.vis.vis-alert .big{color:#9a5a00}
+.station.vis.vis-alert-pink,.station.vis.vis-alert-pink .big{color:#c00068;font-weight:800}
+.station.vis.vis-ports{background:#aeb6be;border-color:#8b959f;color:#1b2329}
+.station.vis.vis-air{background:#f2f1ee;border-color:#d8d6d0}
+.station.vis.vis-ports .name,.station.vis.vis-ports .unit{color:#2f3a44}
+.station.vis.vis-ports .obs,.station.vis.vis-ports.unavailable .big{color:#3d4953}
+.station .vtag{font-weight:700;letter-spacing:.03em}
+.vis-legend{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#bcd6e8;flex-wrap:wrap}
+.vis-legend .vl{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.4);margin-left:6px}
+.vis-legend .vl:first-child{margin-left:0}
+.vl-ports{background:#aeb6be}.vl-air{background:#f2f1ee}
+.vis-group .spacer{flex:1}
+.pred-label .vis-legend{color:#bcd6e8;font-weight:500}
+.pred-label .vis-legend .vl{border-color:rgba(255,255,255,.45)}
+.station.wind.src-ports,.station.wind.src-nws{background:#fdf6cf;border-color:#e6dc9c}
+.station.seas.src-model{background:#cfeadc;border-color:#9fcfb7;border-style:dashed}
+.vl-sbuoy{background:#a9dcc6}.vl-smodel{background:#cfeadc;border-style:dashed}
+.vl-tports{background:#17457f}.vl-tnoaa{background:#4a86c9}
+.vl-tpred{background:repeating-linear-gradient(135deg,#bcd3ea 0 3px,#e4eef8 3px 6px);border-style:dashed!important}
+.pred.tide.predicted{background:repeating-linear-gradient(135deg,#c3d8ee 0 6px,#dbe8f5 6px 12px);
+  border:1px dashed #6f9bc9;color:#173b5e}
+.pred.tide.predicted .name,.pred.tide.predicted .unit,.pred.tide.predicted .line,.pred.tide.predicted .obs{color:#2f5782}
+.pred.tide.predicted .trend{color:#2f5782}
+.pred.tide.predicted .line.next{color:#102f4d}
+.pred.tide.predicted .big{font-style:italic}
+.pred.tide.measured{border-width:1px;border-style:solid;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.pred.tide.measured.unavailable,.pred.current.measured.unavailable{opacity:.75}
+.pred.current.measured{background:#6fb84a;border:1px solid #3f8a28;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#0d2807}
+.pred.current.measured .name,.pred.current.measured .unit,.pred.current.measured .line,.pred.current.measured .obs{color:#173f0c}
+.pred.current.measured .trend{color:#0f3a08}
+.pred.current.predicted{border:1px dashed #8fbf6a}
+.pred.current.predicted .big{font-style:italic}
+.pred.current .line.meas{display:inline;margin-left:6px;font-weight:600}
+.pred.current .mbadge.m-pred{color:#33591f;border-color:#8fbf6a}
+.vl-cact{background:#6fb84a}
+.vl-cpred{background:#d9efc9;border-style:dashed!important}
+.pred.tide .line.pr{font-style:normal}
+.pred.tide .line.pr i{font-style:italic;opacity:.75;font-size:9px}
+.pred.tide .line.meas{display:inline;margin-left:6px;font-weight:600}
+.mbadge{display:inline-block;font-size:8.5px;font-weight:800;letter-spacing:.05em;border-radius:3px;padding:0 4px;
+  vertical-align:1px;line-height:13px;margin-left:3px}
+.mbadge.m-live{background:#fff;color:#0d4a2a;border:1px solid #2fa866}
+.mbadge.m-pred{background:transparent;color:#2f5782;border:1px dashed #6f9bc9}
+.pred .vtag{font-weight:600;opacity:.85}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
@@ -739,14 +907,21 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .station .sub{display:inline;font-size:10px;color:#cfe2ef;line-height:1.15;margin-left:4px}
 .station .obs{display:inline;font-size:9px;color:#8fb2c9;line-height:1.15;margin-left:4px}
 .station .gust{color:var(--amber);font-weight:600}
+/* Wind and Seas tiles share one layout: name, big value, detail line, time/source
+   line, each on its own row, so both kinds are always exactly the same height. */
+.station.wind,.station.seas{display:flex;flex-direction:column;align-items:flex-start;min-height:62px}
+.station.wind .sub,.station.seas .sub,.station.wind .obs,.station.seas .obs{display:block;margin-left:0;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station.wind .sub,.station.seas .sub{min-height:1.15em}
+.station.wind .bigrow,.station.seas .bigrow{min-height:16px;align-items:baseline}
 .station.unavailable .big{display:inline;font-size:12px;color:#8fb2c9;font-weight:600;white-space:nowrap}
 /* Box colors: wind light gray, seas seafoam */
-.station.wind{background:#d9dee2;border-color:#b4bec6;color:#26323a}
-.station.wind .name,.station.wind .unit{color:#465663}
-.station.wind .sub{color:#34434e}
-.station.wind .obs{color:#556672}
-.station.wind .gust{color:#8a5a00}
-.station.wind.unavailable .big{color:#556672}
+.station.wind{background:#fbf3b8;border-color:#e0d27a;color:#3d3510}
+.station.wind .name,.station.wind .unit{color:#6b5d17}
+.station.wind .sub{color:#4d4415}
+.station.wind .obs{color:#6e6425}
+.station.wind .gust{color:#9a4f00}
+.station.wind.unavailable .big{color:#6e6425}
 .station.seas{background:#a9dcc6;border-color:#7fbfa3;color:#123b2e}
 .station.seas .name,.station.seas .unit{color:#2b5f4a}
 .station.seas .sub{color:#1d4d3a}
@@ -784,13 +959,13 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 }
 
 /* Tides & currents */
-.pred-panel{background:var(--bg);padding:3px 12px 6px;border-bottom:1px solid var(--border)}
-.pred-meta{font-size:11px;font-weight:500;color:var(--dim)}
+.pred-panel{background:var(--navy);color:#eaf3f9;padding:3px 12px 6px;border-bottom:1px solid rgba(255,255,255,.14)}
+.pred-meta{font-size:11px;font-weight:500;color:#8fb2c9}
 .pred-section + .pred-section{margin-top:5px}
-.pred-label{font-size:13px;margin:0;line-height:1.15;font-weight:700}
+.pred-label{font-size:13px;margin:0;line-height:1.15;font-weight:700;color:#eaf3f9}
 .pred-section .pred-grid{margin-top:0}
-.panel-btn{margin-left:auto;padding:2px 10px;min-height:22px;border-radius:6px;border:1px solid var(--border);
-  background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+.panel-btn{margin-left:auto;padding:2px 10px;min-height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.1);color:#eaf3f9;font-size:12px;font-weight:600;cursor:pointer}
 .pred-grid{display:grid;gap:8px;margin-top:8px}
 .pred-grid.tides{grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:6px}
 /* Currents: like wind and tides, the boxes shrink and grow with how
@@ -808,26 +983,28 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .pred .obs{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.2}
 .pred.unavailable .big{font-size:13px;color:var(--dim);font-weight:600;padding-top:2px}
 /* Box colors: tides deeper navy, currents light blue (same brightness as seafoam seas) */
-.pred.tide{background:#0f3a63;border-color:#0a2c4c;color:#eaf3f9;display:block;
-  padding:4px 8px;min-height:52px;border-radius:7px;line-height:1.15}
-.pred.tide .name,.pred.tide .unit,.pred.tide .line,.pred.tide .obs{color:#bcd6e8}
-.pred.tide .name{font-size:10.5px;line-height:1.1;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pred.tide{background:#4a86c9;border-color:#3569a8;color:#f2f8fd;display:block;
+  padding:4px 8px;min-height:52px;box-sizing:border-box;border-radius:7px;line-height:1.15}
+.pred.tide .name,.pred.tide .unit,.pred.tide .line,.pred.tide .obs{color:#d6e6f6}
+.pred.tide .name{font-size:10.5px;line-height:1.1;white-space:nowrap}
+.pred.tide .name,.pred.current .name{display:flex;align-items:center;gap:4px;min-width:0}
+.pred .name .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pred .name .mbadge{flex:none;margin-left:0}
 .pred.tide .bigrow{display:inline-flex;vertical-align:baseline}
 .pred.tide .big{font-size:16px;line-height:1}
 .pred.tide .unit,.pred.tide .trend{font-size:10px}
-.pred.tide .trend{color:#8fd0ff}
+.pred.tide .trend{color:#cfe9ff}
 .pred.tide .line{display:inline;font-size:10.5px;line-height:1.15;margin-left:6px}
 .pred.tide .line.next{color:#fff}
-.pred.tide.unavailable .big{display:inline;font-size:12.5px;color:#bcd6e8;padding-top:0}
+.pred.tide.unavailable .big{display:inline;font-size:12.5px;color:#d6e6f6;padding-top:0}
 .pred.tide.unavailable .obs{display:inline;font-size:9.5px;margin:0 0 0 5px}
 /* Current boxes share the same 52px height as the wind/seas and
    tide rows; their event lines and note flow inline after the
    speed, as the tide lines do, so the extra info fits the height. */
-.pred.current{background:#a8d3ea;border-color:#7fb0d0;color:#12344d;padding:4px 8px;
-  min-height:52px;display:block;line-height:1.15;
+.pred.current{background:#d9efc9;border-color:#a3cf86;color:#14300d;padding:4px 8px;
+  min-height:52px;box-sizing:border-box;display:block;line-height:1.15;
   overflow:hidden;overflow-wrap:break-word}
-.pred.current .name,.pred.current .unit,.pred.current .line,.pred.current .obs{color:#2b5270}
+.pred.current .name,.pred.current .unit,.pred.current .line,.pred.current .obs{color:#33591f}
 .pred.current .name{font-size:10.5px;line-height:1.1;margin-bottom:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pred.current .bigrow{display:inline-flex;vertical-align:baseline}
@@ -835,14 +1012,18 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .pred.current .unit,.pred.current .trend{font-size:10px}
 .pred.current .line{display:inline;font-size:10px;line-height:1.15;margin-left:6px}
 .pred.current .obs{display:inline;font-size:8.5px;margin-left:6px;line-height:1.15}
-.pred.current .trend{color:#174a75}
-.pred.current .line.next{color:#0e2f49}
-.pred.current .ev-next{color:#0e2f49;font-weight:700}
-.pred.current.unavailable .big{display:inline;color:#335a78;font-size:12.5px;padding-top:0}
+.pred.current .trend{color:#2a6a12}
+.pred.current .line.next{color:#102a08}
+.pred.current .ev-next{color:#102a08;font-weight:700}
+.pred.current.unavailable .big{display:inline;color:#3f6a28;font-size:12.5px;padding-top:0}
 /* Current speed over 2 kt: speed text red; over 4 kt: bright pink */
 .pred.current .cur-alert{color:#b00020}
 .pred.current .cur-alert-pink{color:#c00068;font-weight:700}
+/* Every tide and current tile, in every row, is exactly the same height. */
+.pred-grid.tides,.pred-grid.currents{--tile-h:68px;grid-auto-rows:var(--tile-h)}
+.pred.tide,.pred.current{height:var(--tile-h);min-height:0;overflow:hidden}
 @media (max-width:560px){
+  .pred-grid.tides,.pred-grid.currents{--tile-h:76px}
   .pred-grid.tides{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .pred{padding:5px 8px}
   .pred .big{font-size:18px}
@@ -859,8 +1040,8 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
   .pred.current .obs{font-size:8px}
   .pred.current.unavailable .big{font-size:11.5px}
 }
-.empty-note{margin:4px 0 2px;font-size:14px;color:var(--dim)}
-.empty-note .link-btn{color:var(--accent)}
+.pred-panel .empty-note,.empty-note{margin:4px 0 2px;font-size:14px;color:#bcd6e8}
+.empty-note .link-btn{color:#7fc4ee}
 
 /* Station picker */
 .picker-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(6,20,30,.55);
@@ -874,6 +1055,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
   background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
 .picker-done{padding:9px 18px;min-height:42px;border-radius:8px;border:none;background:var(--accent);
   color:var(--on-accent);font-size:14px;font-weight:700;cursor:pointer}
+.picker-reset+.picker-reset{margin-left:0}
 .picker-group{border:none;margin:14px 0 0;padding:0}
 .picker-group legend{font-size:15px;font-weight:700;padding:0;margin-bottom:8px}
 .picker-hint{font-size:12.5px;font-weight:500;color:var(--dim)}
@@ -904,6 +1086,31 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .tool-check input{width:19px;height:19px;accent-color:var(--accent)}
 #ais-filter{padding:8px 10px;min-height:40px;border:1px solid var(--border);border-radius:8px;
   background:var(--bg);color:var(--text);font-size:14px}
+.ov-ctl{margin-top:6px;display:grid;gap:6px}
+.ov-time{font-size:13px;display:flex;align-items:center;gap:8px}
+.ov-time select{font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.ov-legend{display:grid;gap:8px}
+.ov-leg-item{font-size:12px;color:var(--dim)}
+.ov-leg-item>b{color:var(--text)}
+.ov-leg-img{display:block;width:100%;max-width:300px;height:auto;margin-top:3px;border-radius:4px}
+.ov-status{font-size:12px;color:var(--dim)}
+.leaflet-tooltip.whale-label{font-size:11px;font-weight:600;line-height:1.2;text-align:center;padding:1px 6px;
+  box-shadow:none;white-space:nowrap;border-radius:4px}
+.leaflet-tooltip.whale-label:before{display:none}
+.leaflet-tooltip.whale-dma-label{background:rgba(255,248,205,.94);border:1px solid #b58900;color:#4a3700}
+.leaflet-tooltip.whale-sma-label{background:rgba(255,235,236,.94);border:1px solid #c1121f;color:#6a0a12}
+.leaflet-tooltip.whale-sma-label.whale-off{opacity:.8 !important;border-style:dashed;font-weight:500}
+.no-whale-labels .leaflet-tooltip.whale-label{display:none}
+.leaflet-tooltip.whale-buoy-label{background:rgba(245,245,245,.94);border:1px solid #666;color:#333;text-align:left}
+.leaflet-tooltip.whale-buoy-label.buoy-det{background:rgba(255,232,235,.96);border-color:#a4001d;color:#6a0012}
+.whale-list{margin-top:4px}
+.wl-key{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-weight:600;margin-bottom:3px}
+.wl-sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);vertical-align:-2px;margin-right:4px}
+.wl-sma{background:#e8727b}.wl-dma{background:#f3dc57}.wl-both{background:#e9a53f}
+.whale-sub{font-size:12px;font-weight:700;color:var(--dim);margin:8px 0 0}
+.whale-empty{font-size:13px;color:var(--dim);padding:4px 2px}
+.whale-row{font-size:13px;padding:4px 2px;line-height:1.3}
+.whale-row small{display:block;color:var(--dim);font-size:11.5px}
 .info-box{font-size:13px;line-height:1.45;background:var(--sel);border-radius:8px;padding:9px 11px}
 .info-box .dim{color:var(--dim)}
 .info-box a{color:var(--accent)}
@@ -940,12 +1147,14 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .nm-scale{background:rgba(255,255,255,.8);color:#10222e;border:2px solid #333;border-top:none;
   font-size:11px;line-height:1.5;text-align:center;padding:0 2px;white-space:nowrap}
 
+
 </style>
 </head>
 <body>
 <div id="app">
   <section class="strip" aria-label="Live wind and wave conditions">
     <div id="strip-body"></div>
+    <div id="vis-body"></div>
   </section>
 
   <section class="pred-panel" id="pred-panel" aria-label="Tides and currents">
@@ -957,29 +1166,52 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
   <main class="routes-main">
     <aside class="routes-aside">
       <div class="aside-tools">
-        <div class="aside-meta" id="route-meta"></div>
-        <div class="chart-status" id="chart-status" role="status" style="display:none"></div>
+        <div class="aside-meta" id="route-meta">124 routes · 212 waypoints · SEAiq export, Dec 12, 2026</div>
+        <div class="chart-status" id="chart-status" role="status" style="display: none;"></div>
         <input type="search" id="search" placeholder="Search routes…" aria-label="Search routes">
         <div class="tool-group">
           <div class="tool-title">Routes</div>
           <div class="tool-grid">
-            <label class="tool-check strong"><input type="checkbox" id="show-routes" checked> Show routes</label>
-            <label class="tool-check"><input type="checkbox" id="show-wpt" checked> Waypoints</label>
+            <label class="tool-check strong"><input type="checkbox" id="show-routes" checked=""> Show routes</label>
+            <label class="tool-check"><input type="checkbox" id="show-wpt" checked=""> Waypoints</label>
             <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
             <button type="button" class="tool-btn" id="show-all">Zoom to all</button>
           </div>
         </div>
         <div class="tool-group">
-          <div class="tool-title">Weather &amp; hazards</div>
+          <div class="tool-title">Weather</div>
           <div class="tool-grid">
             <label class="tool-check"><input type="checkbox" id="radar"> Weather radar</label>
-            <label class="tool-check"><input type="checkbox" id="whale"> Right whale speed zones</label>
+            <label class="tool-check"><input type="checkbox" id="ov-wind"> Wind overlay (forecast)</label>
+            <label class="tool-check"><input type="checkbox" id="ov-seas"> Seas overlay (forecast)</label>
+            <label class="tool-check"><input type="checkbox" id="ov-vis"> Visibility overlay (forecast)</label>
           </div>
+          <div class="ov-ctl" id="ov-ctl" style="display:none">
+            <label class="ov-time">Forecast for
+              <select id="ov-time" aria-label="Forecast time for the wind, seas and visibility overlays">
+                <option value="0">now</option><option value="3">+3 h</option><option value="6">+6 h</option>
+                <option value="9">+9 h</option><option value="12">+12 h</option><option value="18">+18 h</option>
+                <option value="24">+24 h</option><option value="36">+36 h</option><option value="48">+48 h</option>
+              </select>
+            </label>
+            <div class="ov-legend" id="ov-legend"></div>
+            <div class="ov-status" id="ov-status" role="status"></div>
+          </div>
+        </div>
+        <div class="tool-group">
+          <div class="tool-title">Right whale areas</div>
+          <div class="tool-grid">
+            <label class="tool-check"><input type="checkbox" id="whale-all"> All seasonal right whale areas</label>
+            <label class="tool-check"><input type="checkbox" id="whale-eff"> Right whale seasonal areas in effect</label>
+            <label class="tool-check"><input type="checkbox" id="whale-dma"> Voluntary dynamic right whale areas</label>
+            <label class="tool-check"><input type="checkbox" id="whale-buoy"> Acoustic listening buoys (live)</label>
+          </div>
+          <div class="whale-list" id="whale-list" style="display:none"></div>
         </div>
         <div class="tool-group">
           <div class="tool-title">Traffic</div>
           <div class="tool-grid">
-            <label class="tool-check strong"><input type="checkbox" id="ais-on" checked> AIS vessels</label>
+            <label class="tool-check strong"><input type="checkbox" id="ais-on" checked=""> AIS vessels</label>
             <select id="ais-filter" aria-label="AIS vessel filter">
               <option value="all">All vessels</option>
               <option value="commercial">Commercial only</option>
@@ -993,12 +1225,13 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
           Live road traffic is drawn on the chart — green is flowing, orange and red are slow. Zoom in to see it on the roads.
         </div>
         <div class="info-box" id="whale-note" style="display:none" role="status"></div>
+        <div class="info-box" id="buoy-note" style="display:none" role="status"></div>
         <div class="sel-route num" id="sel-route" style="display:none"></div>
       </div>
       <div class="route-list" id="route-list"></div>
     </aside>
     <div class="routes-map">
-      <div id="map" role="application" aria-label="NOAA nautical chart with pilot routes and waypoints. Tap a route to highlight it; tap again to show all routes."></div>
+      <div id="map" role="application" aria-label="NOAA nautical chart with pilot routes and waypoints. Tap a route to highlight it; tap again to show all routes." tabindex="0"></div>
     </div>
   </main>
 </div>
@@ -1016,11 +1249,23 @@ var WAYPOINTS = [{"name": "", "lat": 41.78568218, "lon": -70.46886136}, {"name":
 </script>
 <script>
 "use strict";
-/* Northeast Marine Pilot Dashboard — standalone single-file version.
+/* Copilot Dashboard — standalone single-file version.
    Everything runs in the browser: NOAA CO-OPS (wind/tides/currents),
    NWS observations (buoy and airport winds), Open-Meteo marine model + NDBC buoy
    reports when reachable (seas), and Open Waters AIS. No account, no key.
    Station picks save in this browser (localStorage). */
+// Settings saved under the dashboard's old name ("nemp-...") move to the new keys once.
+(function () {
+  try {
+    [["nemp-dashboard-user-defaults-v1", "copilot-dashboard-user-defaults-v1"],
+     ["nemp-dashboard-selection-v1", "copilot-dashboard-selection-v1"],
+     ["nemp-theme", "copilot-dashboard-theme"]].forEach(function (p) {
+      var v = localStorage.getItem(p[0]);
+      if (v != null && localStorage.getItem(p[1]) == null) localStorage.setItem(p[1], v);
+      if (v != null) localStorage.removeItem(p[0]);
+    });
+  } catch (e) { /* storage blocked: nothing to move */ }
+})();
 
 // ------------------------------------------------------------ catalogs
 // Verified live Dec 13, 2026, and the Dec 14 additions below
@@ -1086,22 +1331,22 @@ var WAVE_CATALOG = [
 // So Canal/Buzzards Bay boxes always come before Vineyard/Nantucket
 // Sound boxes, and Providence still comes before The Race/New Haven.
 var TIDE_CATALOG = [
-  { key: "newport", label: "Newport", id: "8452660", lon: -71.32614, tier: 3 },
-  { key: "providence", label: "Providence", id: "8454000", lon: -71.400665, tier: 3 },
-  { key: "conimicut-light", label: "Conimicut Light", id: "8452944", lon: -71.3433, tier: 3 },
-  { key: "davisville", label: "Davisville (Quonset)", id: "8454049", lon: -71.411, tier: 3 },
-  { key: "fall-river", label: "Fall River", id: "8447386", lon: -71.1641, tier: 3 },
-  { key: "new-bedford", label: "New Bedford", id: "8447636", lon: -70.9137, tier: 1 },
-  { key: "woods-hole", label: "Woods Hole", id: "8447930", lon: -70.67111, tier: 1 },
+  { key: "newport", label: "Newport", id: "8452660", lon: -71.32614, tier: 3, ports: "Narragansett Bay" },
+  { key: "providence", label: "Providence", id: "8454000", lon: -71.400665, tier: 3, ports: "Narragansett Bay" },
+  { key: "conimicut-light", label: "Conimicut Light", id: "8452944", lon: -71.3433, tier: 3, ports: "Narragansett Bay" },
+  { key: "davisville", label: "Davisville (Quonset)", id: "8454049", lon: -71.411, tier: 3, ports: "Narragansett Bay" },
+  { key: "fall-river", label: "Fall River", id: "8447386", lon: -71.1641, tier: 3, ports: "Narragansett Bay" },
+  { key: "new-bedford", label: "New Bedford", id: "8447636", lon: -70.9137, tier: 1, ports: "Cape Cod/Buzzards Bay" },
+  { key: "woods-hole", label: "Woods Hole", id: "8447930", lon: -70.67111, tier: 1, ports: "Cape Cod/Buzzards Bay" },
   { key: "nantucket", label: "Nantucket", id: "8449130", lon: -70.0967, tier: 2 },
   { key: "barnstable", label: "Barnstable", id: "8447335", lon: -70.285, tier: 1 },
   { key: "plymouth", label: "Plymouth", id: "8446493", lon: -70.6617, tier: 1 },
   { key: "provincetown", label: "Provincetown", id: "8446121", lon: -70.18216, tier: 1 },
   { key: "chatham", label: "Chatham", id: "8447435", lon: -69.9511, tier: 3 },
-  { key: "boston", label: "Boston", id: "8443970", lon: -71.05028, tier: 3 },
+  { key: "boston", label: "Boston", id: "8443970", lon: -71.05028, tier: 3, ports: "Boston Harbor" },
   { key: "montauk", label: "Montauk", id: "8510560", lon: -71.95944, tier: 3 },
   { key: "new-london", label: "New London", id: "8461490", lon: -72.09556, tier: 3 },
-  { key: "new-haven", label: "New Haven", id: "8465705", lon: -72.9083, tier: 3 },
+  { key: "new-haven", label: "New Haven", id: "8465705", lon: -72.9083, tier: 3, ports: "New Haven" },
   { key: "bridgeport", label: "Bridgeport", id: "8467150", lon: -73.18397, tier: 3 }
 ];
 var CURRENT_CATALOG = [
@@ -1131,7 +1376,48 @@ var CURRENT_CATALOG = [
   { key: "plum-gut", label: "Plum Gut", id: "LIS1012", lon: -72.2075, tier: 3 },
   { key: "new-haven-entrance", label: "New Haven Harbor Entrance", id: "LIS1023", lon: -72.90932, tier: 3 }
 ];
-var CATALOGS = { wind: WIND_CATALOG, wave: WAVE_CATALOG, tide: TIDE_CATALOG, current: CURRENT_CATALOG };
+// Visibility: NOAA PORTS visibility sensors (Narragansett Bay PORTS: Providence
+// Visibility, Fall River Visibility, Sandy Point on Prudence Island; the PORTS
+// sensors top out near 5.4 nm) plus NWS/FAA airport reports across southern New
+// England (ASOS tops out near 10 statute miles). A sensor that is out of service
+// or not reporting shows "Unavailable" rather than a guess.
+var VIS_CATALOG = [
+  { key: "providence-vis", label: "Providence Visibility", source: "ports", id: "8453662", lon: -71.383 },
+  { key: "fall-river-vis", label: "Fall River Visibility", source: "ports", id: "8447412", lon: -71.18 },
+  { key: "sandy-point-vis", label: "Sandy Point · Prudence Is.", source: "ports", id: "8452314", lon: -71.304 },
+  { key: "bos-vis", label: "Boston Logan", source: "nws", id: "KBOS", lon: -71.01 },
+  { key: "tan-vis", label: "Taunton Airport", source: "nws", id: "KTAN", lon: -71.02 },
+  { key: "ewb-vis", label: "New Bedford Airport", source: "nws", id: "KEWB", lon: -70.96 },
+  { key: "pym-vis", label: "Plymouth Airport", source: "nws", id: "KPYM", lon: -70.73 },
+  { key: "fmh-vis", label: "Otis", source: "nws", id: "KFMH", lon: -70.52 },
+  { key: "mvy-vis", label: "Martha's Vineyard", source: "nws", id: "KMVY", lon: -70.61 },
+  { key: "hya-vis", label: "Hyannis", source: "nws", id: "KHYA", lon: -70.28 },
+  { key: "cqx-vis", label: "Chatham", source: "nws", id: "KCQX", lon: -69.99 },
+  { key: "ack-vis", label: "Nantucket", source: "nws", id: "KACK", lon: -70.06 },
+  { key: "pvd-vis", label: "Providence Airport", source: "nws", id: "KPVD", lon: -71.43 },
+  { key: "oqu-vis", label: "Quonset Airport", source: "nws", id: "KOQU", lon: -71.42 },
+  { key: "uuu-vis", label: "Newport Airport", source: "nws", id: "KUUU", lon: -71.28 },
+  { key: "bid-vis", label: "Block Island", source: "nws", id: "KBID", lon: -71.58 },
+  { key: "wst-vis", label: "Westerly", source: "nws", id: "KWST", lon: -71.80 },
+  { key: "gon-vis", label: "Groton–New London", source: "nws", id: "KGON", lon: -72.05 },
+  { key: "hvn-vis", label: "New Haven Airport", source: "nws", id: "KHVN", lon: -72.89 },
+  { key: "bdr-vis", label: "Bridgeport Airport", source: "nws", id: "KBDR", lon: -73.13 }
+];
+// Live current meters. NOAA's real-time PORTS current meters in this area: Cape Cod
+// Canal West End (Cape Cod PORTS) and the Thames River at Groton Pier 6 (New London
+// PORTS). floodDir is the station's flood direction in degrees true, used to call a
+// reading flood or ebb. The Narragansett Bay PORTS current meters (nb0101, nb0201,
+// nb0301) are no longer reporting, so they are not offered.
+var CURRENT_ACT_CATALOG = [
+  { key: "canal-west-end", label: "Cape Cod Canal — West End", id: "ca0101", lon: -70.6249, tier: 1,
+    ports: "Cape Cod PORTS", floodDir: 40 },
+  { key: "thames-river", label: "Thames River — Groton Pier 6", id: "nl0101", lon: -72.0923, tier: 3,
+    ports: "New London PORTS", floodDir: 310 }
+];
+// Actual (sensor) tide tiles are offered only for NOAA PORTS water-level stations.
+var TIDE_ACT_CATALOG = TIDE_CATALOG.filter(function (st) { return !!st.ports; });
+var CATALOGS = { wind: WIND_CATALOG, wave: WAVE_CATALOG, tide: TIDE_CATALOG, current: CURRENT_CATALOG, vis: VIS_CATALOG,
+  tideact: TIDE_ACT_CATALOG, currentact: CURRENT_ACT_CATALOG };
 // Box order: winds run straight east to west; seas buoys run north
 // to south by latitude. Tides and currents run by tier first (see
 // the tier note above TIDE_CATALOG) — Canal/Buzzards Bay, then
@@ -1142,7 +1428,7 @@ var CATALOGS = { wind: WIND_CATALOG, wave: WAVE_CATALOG, tide: TIDE_CATALOG, cur
 // buoys is their latitude, so any Choose-stations selection sorts
 // itself, and the picker lists stations in this same order.
 function stationOrder(groupKey, items) {
-  var tiered = groupKey === "tide" || groupKey === "current";
+  var tiered = groupKey === "tide" || groupKey === "current" || groupKey === "tideact" || groupKey === "currentact";
   return items.slice().sort(function (a, b) {
     if (groupKey === "wave") return b.lat - a.lat;
     if (tiered && a.tier !== b.tier) return a.tier - b.tier;
@@ -1154,33 +1440,77 @@ function selectedInOrder(groupKey, selectedKeys) {
     return selectedKeys.indexOf(s.key) >= 0;
   }));
 }
-// Clint's saved layout, Dec 14, 2026: exactly the stations he had
+// Clint's saved layout, Dec 16, 2026: exactly the stations he had
 // selected, in display order. These are the defaults a fresh copy
 // opens with and what "Reset to defaults" in the picker returns to.
 // Picks already saved in a browser (localStorage) are left untouched
 // and still win over these defaults until he resets.
 var DEFAULT_SELECTION = {
-  wind: ["otis", "plymouth-airport", "hurricane-barrier", "buzzards-bay-tower",
+  wind: ["plymouth-airport", "hurricane-barrier", "buzzards-bay-tower",
     "fall-river", "newport", "conimicut-light", "providence", "davisville",
-    "quonset-airport", "block-island"],
-  wave: ["cape-cod-bay", "buzzards-bay-entrance", "block-island"],
-  tide: ["barnstable", "plymouth", "new-bedford", "fall-river", "newport",
-    "providence", "new-london", "new-haven"],
-  current: ["canal-railroad-bridge", "canal-west-end", "woods-hole-strait",
-    "east-chop", "gay-head", "the-race"]
+    "quonset-airport", "block-island", "new-haven"],
+  wave: ["boston-buoy-seas", "cape-cod-bay", "buzzards-bay-entrance", "block-island"],
+  tide: ["boston", "barnstable", "woods-hole", "new-bedford", "nantucket", "fall-river",
+    "newport", "conimicut-light", "providence", "davisville", "new-london", "new-haven"],
+  current: ["canal-railroad-bridge", "woods-hole-strait", "quicks-hole",
+    "hurricane-barrier", "east-chop", "gay-head", "the-race"],
+  vis: ["providence-vis", "fall-river-vis", "ewb-vis", "pym-vis", "fmh-vis",
+    "uuu-vis", "bid-vis", "gon-vis"]
 };
+// Actual (sensor) tiles default to the same stations as the predicted tiles, so the
+// tide row looks as it did; no actual current meters are on by default.
+DEFAULT_SELECTION.tideact = DEFAULT_SELECTION.tide.filter(function (k) {
+  return TIDE_ACT_CATALOG.some(function (st) { return st.key === k; });
+});
+DEFAULT_SELECTION.currentact = [];
+var BUILTIN_DEFAULT_SELECTION = JSON.parse(JSON.stringify(DEFAULT_SELECTION));
+// "Save as defaults" in the picker stores the current picks here; they then
+// replace the built-in list above for this browser (what a fresh load and
+// "Reset to defaults" return to). Falls back to the built-in list.
+var DEFAULTS_LS_KEY = "copilot-dashboard-user-defaults-v1";
+function loadUserDefaults() {
+  try {
+    var raw = window.localStorage.getItem(DEFAULTS_LS_KEY);
+    if (!raw) return;
+    var parsed = JSON.parse(raw), out = {};
+    var wanted = Object.keys(DEFAULT_SELECTION);
+    for (var n = 0; n < wanted.length; n++) {
+      var k = wanted[n];
+      if (!CATALOGS[k]) return;
+      if (!Array.isArray(parsed[k])) { out[k] = (k === "tideact" && out.tide ? out.tide : BUILTIN_DEFAULT_SELECTION[k]).filter(function (key) {
+          return CATALOGS[k].some(function (st) { return st.key === key; });
+        }); continue; }
+      out[k] = CATALOGS[k].filter(function (st) { return parsed[k].indexOf(st.key) >= 0; })
+        .map(function (st) { return st.key; });
+    }
+    DEFAULT_SELECTION = out;
+  } catch (e) { /* storage unavailable: built-in defaults stand */ }
+}
+function saveUserDefaults(sel) {
+  try {
+    var stored = {};
+    Object.keys(DEFAULT_SELECTION).forEach(function (k) { stored[k] = sel[k]; });
+    window.localStorage.setItem(DEFAULTS_LS_KEY, JSON.stringify(stored));
+    DEFAULT_SELECTION = JSON.parse(JSON.stringify(stored));
+    return true;
+  } catch (e) { return false; }
+}
+loadUserDefaults();
 var GROUPS = [
   { key: "wind", title: "Wind", hint: "knots, direction it blows from · east to west" },
   { key: "wave", title: "Seas", hint: "wave height and period · north to south" },
-  { key: "tide", title: "Tides", hint: "next high and low, feet MLLW · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
-  { key: "current", title: "Currents", hint: "slack and max flood/ebb, knots · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" }
+  { key: "vis", title: "Visibility", hint: "nautical miles · NOAA PORTS sensors and airports · east to west" },
+  { key: "tide", title: "Tides — predicted", hint: "next high and low, feet MLLW · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
+  { key: "tideact", title: "Tides — actual (PORTS sensor)", hint: "live NOAA PORTS water-level gauges, feet MLLW · shown next to the predicted tile when both are picked" },
+  { key: "current", title: "Currents — predicted", hint: "slack and max flood/ebb, knots · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
+  { key: "currentact", title: "Currents — actual (PORTS sensor)", hint: "live current meters, knots · only stations with a working NOAA PORTS current meter" }
 ];
 var COLORS = ["#d32f2f", "#1565c0", "#2e7d32", "#ef6c00", "#6a1b9a", "#00838f",
   "#ad1457", "#4527a0", "#00695c", "#c62828", "#283593", "#558b2f"];
 function colorOf(i) { return COLORS[i % COLORS.length]; }
 
 // ------------------------------------------------------------ selection
-var LS_KEY = "nemp-dashboard-selection-v1";
+var LS_KEY = "copilot-dashboard-selection-v1";
 function sanitizeSelection(raw) {
   var out = {};
   GROUPS.forEach(function (g) {
@@ -1234,6 +1564,24 @@ function loadSelection() {
         }
         saveSelection(sel);
       }
+      if (version < 6) {
+        // v6: the PORTS water-level stations for Boston Harbor and Narragansett
+        // Bay (Conimicut Light) join the tide row; existing picks are kept.
+        var mergedTide = {};
+        sel.tide.concat(["boston", "conimicut-light"]).forEach(function (k) { mergedTide[k] = true; });
+        sel.tide = TIDE_CATALOG.filter(function (st) { return mergedTide[st.key]; })
+          .map(function (st) { return st.key; });
+        saveSelection(sel);
+      }
+      if (version < 7) {
+        // v7: actual (sensor) tiles became separately selectable. Keep what was on
+        // screen: every picked tide station keeps its actual tile.
+        sel.tideact = sel.tide.filter(function (k) {
+          return TIDE_ACT_CATALOG.some(function (st) { return st.key === k; });
+        });
+        sel.currentact = [];
+        saveSelection(sel);
+      }
       return sel;
     }
   } catch (e) { /* private mode / file restrictions: defaults stand */ }
@@ -1241,7 +1589,7 @@ function loadSelection() {
 }
 function saveSelection(sel) {
   try {
-    var stored = { v: 5 };
+    var stored = { v: 7 };
     GROUPS.forEach(function (g) { stored[g.key] = sel[g.key]; });
     window.localStorage.setItem(LS_KEY, JSON.stringify(stored));
     return true;
@@ -1335,12 +1683,13 @@ function etDateParam(offsetDays) {
 
 // ------------------------------------------------------------ wind/seas
 var COOPS = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
-var APP_PARAM = "application=NortheastMarinePilotDashboard";
+var APP_PARAM = "application=CopilotDashboard";
 
 function baseStation(st, kind) {
   return { key: st.key, label: st.label, kind: kind, ok: false,
     windDirDeg: null, windDirCompass: null, windKt: null, gustKt: null,
-    waveFt: null, wavePeriodSec: null, waveDirDeg: null, observedAt: null, sourceTag: null };
+    waveFt: null, wavePeriodSec: null, waveDirDeg: null, observedAt: null, sourceTag: null,
+    source: st.source || null, sid: st.id || null };
 }
 
 // NOAA CO-OPS PORTS wind (sends CORS headers, so the browser can read it).
@@ -1403,6 +1752,39 @@ function nwsWind(st) {
     }).catch(function () { return out; });
 }
 
+// Visibility. NOAA PORTS sensors report nautical miles directly (CORS-open
+// CO-OPS API); the NWS observation reports meters, converted here. A sensor
+// that is out of service or not reporting comes back not-ok and shows as
+// Unavailable. "cap" marks a reading at the sensor's upper limit (about 5.4 nm
+// for PORTS, 10 statute miles for ASOS), shown as e.g. "5.4+".
+function visStation(st, vis, observedAt) {
+  var out = baseStation(st, "vis");
+  out.visNm = null; out.visCap = false; out.source = st.source; out.sid = st.id;
+  if (typeof vis === "number" && isFinite(vis) && vis >= 0 && observedAt) {
+    out.ok = true; out.visNm = vis; out.observedAt = observedAt;
+    out.visCap = st.source === "ports" ? vis >= 5.3 : vis >= 8.5;
+  }
+  return out;
+}
+function portsVis(st) {
+  var url = COOPS + "?date=latest&station=" + st.id +
+    "&product=visibility&units=english&time_zone=lst_ldt&format=json&" + APP_PARAM;
+  return fetchJson(url).then(function (json) {
+    var row = json && json.data && json.data[0];
+    if (!row || row.v == null || row.v === "") return visStation(st);
+    return visStation(st, Number(row.v), row.t ? easternWallTimeToIso(row.t) : null);
+  }).catch(function () { return visStation(st); });
+}
+function nwsVis(st) {
+  return fetchJson("https://api.weather.gov/stations/" + st.id + "/observations/latest")
+    .then(function (json) {
+      var p = (json && json.properties) || {};
+      var m = p.visibility && typeof p.visibility.value === "number" ? p.visibility.value : null;
+      if (m == null) return visStation(st);
+      return visStation(st, m / 1852, p.timestamp || null);
+    }).catch(function () { return visStation(st); });
+}
+
 // Seas: the actual NDBC buoy report, matching what NDBC publishes for
 // the station (e.g. Block Island 44097). NDBC's own files send no CORS
 // headers, so a plain HTML file cannot fetch them directly; instead
@@ -1460,7 +1842,7 @@ function parseNdbcWave(text, st) {
 var jsonpSeq = 0;
 function fetchJsonp(url, ms) {
   return new Promise(function (resolve, reject) {
-    var cbName = "__nempJsonp" + (++jsonpSeq);
+    var cbName = "__copilotJsonp" + (++jsonpSeq);
     var script = document.createElement("script");
     var timer = setTimeout(function () { cleanup(); reject(new Error("timeout")); }, ms || 15000);
     function cleanup() {
@@ -1617,18 +1999,38 @@ function interpAt(points, t) {
   }
   return null;
 }
+// Latest real water-level sensor reading (feet above MLLW). Stations without a
+// working gauge, or whose last reading is more than 60 minutes old, return null
+// and the card falls back to the prediction.
+function tideObserved(id, now) {
+  var url = COOPS + "?date=latest&station=" + id +
+    "&product=water_level&datum=MLLW&units=english&time_zone=lst_ldt&format=json&" + APP_PARAM;
+  return fetchJson(url).then(function (json) {
+    var row = json && json.data && json.data[0];
+    if (!row || row.v == null || row.v === "" || !row.t) return null;
+    var ft = Number(row.v), iso = easternWallTimeToIso(row.t);
+    if (!isFinite(ft) || !iso) return null;
+    var at = Date.parse(iso);
+    if (!isFinite(at) || now - at > 60 * 60000) return null;
+    return { ft: ft, at: iso };
+  }).catch(function () { return null; });
+}
 function tideStation(st, now) {
-  var out = { key: st.key, label: st.label, ok: false, nowFt: null, trend: null,
-    nextHigh: null, nextLow: null };
+  var out = { key: st.key, label: st.label, sid: st.id, ports: st.ports || null, ok: false, nowFt: null, trend: null,
+    nextHigh: null, nextLow: null, obsFt: null, obsAt: null, resid: null };
   return Promise.all([
     tidePredictions(st.id, "hilo", etDateParam(-1), etDateParam(2)),
-    tidePredictions(st.id, "6", etDateParam(0), etDateParam(1)).catch(function () { return []; })
+    tidePredictions(st.id, "6", etDateParam(0), etDateParam(1)).catch(function () { return []; }),
+    tideObserved(st.id, now)
   ]).then(function (res) {
-    var hilo = res[0], curve = res[1];
+    var hilo = res[0], curve = res[1], obs = res[2];
     var upcoming = hilo.filter(function (p) { return p.t > now; });
     var high = upcoming.filter(function (p) { return p.type === "H"; })[0];
     var low = upcoming.filter(function (p) { return p.type === "L"; })[0];
-    if (!high && !low) return out;
+    if (!high && !low) {
+      if (obs) { out.obsFt = obs.ft; out.obsAt = obs.at; }
+      return out;
+    }
     out.ok = true;
     out.nextHigh = high ? { at: new Date(high.t).toISOString(), ft: high.ft } : null;
     out.nextLow = low ? { at: new Date(low.t).toISOString(), ft: low.ft } : null;
@@ -1647,6 +2049,10 @@ function tideStation(st, now) {
       }
     }
     out.nowFt = nowFt;
+    if (obs) {
+      out.obsFt = obs.ft; out.obsAt = obs.at;
+      if (nowFt != null) out.resid = obs.ft - nowFt;
+    }
     if (nowFt != null && laterFt != null) {
       var diff = laterFt - nowFt;
       out.trend = diff > 0.03 ? "rising" : diff < -0.03 ? "falling" : "slack";
@@ -1657,7 +2063,7 @@ function tideStation(st, now) {
 
 // ------------------------------------------------------------ currents
 function currentStation(st, now) {
-  var out = { key: st.key, label: st.label, note: st.note || null, ok: false,
+  var out = { key: st.key, label: st.label, sid: st.id, note: st.note || null, ok: false,
     nowKt: null, nowPhase: null, nowDirCompass: null, events: [] };
   var url = COOPS + "?begin_date=" + etDateParam(-1) + "&end_date=" + etDateParam(2) +
     "&station=" + st.id +
@@ -1723,7 +2129,8 @@ function stationCardHtml(s) {
   if (s.kind === "wind") {
     var windPink = (s.windKt != null && s.windKt > 33) || (s.gustKt != null && s.gustKt > 33);
     var windAlert = (s.windKt != null && s.windKt > 25) || (s.gustKt != null && s.gustKt > 25);
-    return '<div class="station wind' + (windPink ? " wind-alert-pink" : windAlert ? " wind-alert" : "") +
+    return '<div class="station wind ' + (s.source === "ports" ? "src-ports" : "src-nws") +
+      (windPink ? " wind-alert-pink" : windAlert ? " wind-alert" : "") +
       '"><div class="name" title="' + esc(s.label) + '">' + esc(shortStationLabel(s.label)) + '</div>' +
       '<div class="bigrow">' +
       (s.windDirDeg != null ? windArrowSvg(s.windDirDeg) : "") +
@@ -1732,9 +2139,10 @@ function stationCardHtml(s) {
       '<div class="sub num">' + esc(s.windDirCompass || "") +
       (s.windDirDeg != null ? " " + Math.round(s.windDirDeg) + "°" : "") +
       (s.gustKt != null ? ' G<span class="gust">' + Math.round(s.gustKt) + "</span>" : "") +
-      '</div><div class="obs num">' + etTime(s.observedAt) + '</div></div>';
+      '</div><div class="obs num">' + etTime(s.observedAt) + ' · <span class="vtag">' +
+      (s.source === "ports" ? "PORTS" : esc(s.sid || "")) + '</span></div></div>';
   }
-  return '<div class="station seas' +
+  return '<div class="station seas' + (s.sourceTag === "model" ? " src-model" : "") +
     (s.waveFt != null && s.waveFt > 12 ? " seas-alert-pink"
       : s.waveFt != null && s.waveFt > 6 ? " seas-alert" : "") +
     '"><div class="name" title="' + esc(s.label) + '">' + esc(shortStationLabel(s.label)) + '</div>' +
@@ -1744,70 +2152,165 @@ function stationCardHtml(s) {
     '<div class="sub num">' +
     (s.wavePeriodSec != null ? Math.round(s.wavePeriodSec) + "s" : "") +
     (s.waveDirDeg != null ? " " + Math.round(s.waveDirDeg) + "°" : "") +
-    '</div><div class="obs num">' + etTime(s.observedAt) +
+    '</div><div class="obs num">' + etTime(s.observedAt) + ' · <span class="vtag">' + esc(s.sid || "") +
     (s.sourceTag === "model" ? " model" : s.sourceTag === "buoy" ? " buoy" : "") +
-    '</div></div>';
+    '</span></div></div>';
+}
+var WIND_LEGEND = "";
+var SEAS_LEGEND = ' <span class="vis-legend"><span class="vl vl-sbuoy"></span>buoy' +
+  '<span class="vl vl-smodel"></span>model</span>';
+var PORTS_SHORT = { "Narragansett Bay": "Narr. Bay", "Cape Cod/Buzzards Bay": "Cape Cod/BB",
+  "Boston Harbor": "Boston", "New Haven": "New Haven" };
+var CURRENT_LEGEND = ' <span class="vis-legend"><span class="vl vl-cact"></span>actual (sensor)' +
+  '<span class="vl vl-cpred"></span>predicted</span>';
+var TIDE_LEGEND = ' <span class="vis-legend"><span class="vl vl-tnoaa"></span>actual (sensor)' +
+  '<span class="vl vl-tpred"></span>predicted</span>';
+function visCardHtml(s) {
+  var label = shortStationLabel(s.label);
+  var srcCls = s.source === "ports" ? "vis-ports" : "vis-air";
+  if (!s.ok) {
+    return '<div class="station vis ' + srcCls + ' unavailable"><div class="name" title="' + esc(s.label) + '">' +
+      esc(label) + '</div><div class="big">Unavailable</div></div>';
+  }
+  var nm = s.visNm;
+  var txt = nm >= 10 ? Math.round(nm) : nm >= 1 ? nm.toFixed(1) : nm.toFixed(2);
+  var cls = nm < 0.5 ? " vis-alert-pink" : nm < 1 ? " vis-alert" : "";
+  return '<div class="station vis ' + srcCls + cls + '"><div class="name" title="' + esc(s.label) + '">' + esc(label) +
+    '</div><div class="bigrow baseline"><span class="big num">' + txt + (s.visCap ? "+" : "") +
+    '</span><span class="unit">nm</span></div><div class="obs num">' + etTime(s.observedAt) +
+    ' · <span class="vtag">' + (s.source === "ports" ? "PORTS" : esc(s.sid)) + '</span></div></div>';
 }
 function tideCardHtml(t) {
-  if (!t.ok) {
-    return '<div class="pred tide unavailable"><div class="name">' + esc(t.label) + '</div>' +
-      '<div class="big">Unavailable</div></div>';
+  var showPred = t.showPred !== false, showAct = !!t.showAct;
+  var tag = '<span class="obs num vtag"' + (t.ports ? ' title="NOAA PORTS: ' + esc(t.ports) + '"' : "") + '> · ' +
+    (t.ports ? "PORTS " + esc(PORTS_SHORT[t.ports] || t.ports) + " · " : "") + esc(t.sid || "") + "</span>";
+  var html = "";
+  // Predicted tile first, then the actual (sensor) tile for the same station.
+  if (showPred) {
+    if (!t.ok) {
+      html += '<div class="pred tide predicted unavailable"><div class="name"><span class="nm">' + esc(t.label) + '</span>' + '</div>' +
+        '<div class="big">Unavailable</div></div>';
+    } else {
+      var events = [];
+      if (t.nextHigh) events.push({ kind: "High", at: t.nextHigh.at, ft: t.nextHigh.ft });
+      if (t.nextLow) events.push({ kind: "Low", at: t.nextLow.at, ft: t.nextLow.ft });
+      events.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+      var arrow = t.trend === "rising" ? "↑ rising" : t.trend === "falling" ? "↓ falling" : "— slack";
+      html += '<div class="pred tide predicted"><div class="name"><span class="nm">' + esc(t.label) + '</span>' +
+        ' <span class="mbadge m-pred" title="Computed from the tide tables">PREDICTED</span></div>' +
+        '<div class="bigrow baseline" style="flex-wrap:wrap"><span class="big num">' +
+        (t.nowFt != null ? "≈" + t.nowFt.toFixed(1) : "—") + '</span><span class="unit">ft</span>' +
+        '<span class="trend">' + arrow + "</span></div>";
+      events.forEach(function (e, i) {
+        html += '<div class="line num pr' + (i === 0 ? " next" : "") + '">' + e.kind + " " +
+          etDayLabel(e.at) + etTime(e.at) + " · " + e.ft.toFixed(1) + "</div>";
+      });
+      html += tag + "</div>";
+    }
   }
-  var events = [];
-  if (t.nextHigh) events.push({ kind: "High", at: t.nextHigh.at, ft: t.nextHigh.ft });
-  if (t.nextLow) events.push({ kind: "Low", at: t.nextLow.at, ft: t.nextLow.ft });
-  events.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
-  var arrow = t.trend === "rising" ? "↑ rising" : t.trend === "falling" ? "↓ falling" : "— slack";
-  var html = '<div class="pred tide"><div class="name">' + esc(t.label) + '</div>' +
-    '<div class="bigrow baseline" style="flex-wrap:wrap"><span class="big num">' +
-    (t.nowFt != null ? t.nowFt.toFixed(1) : "—") + '</span><span class="unit">ft</span>' +
-    '<span class="trend">' + arrow + "</span></div>";
-  events.forEach(function (e, i) {
-    html += '<div class="line num' + (i === 0 ? " next" : "") + '">' + e.kind + " " +
-      etDayLabel(e.at) + etTime(e.at) + " · " + e.ft.toFixed(1) + "</div>";
-  });
-  return html + "</div>";
+  if (showAct) {
+    var badge = ' <span class="mbadge m-live" title="Real water-level sensor reading">● ACTUAL</span>';
+    if (t.obsFt != null) {
+      var r = t.resid;
+      html += '<div class="pred tide measured"><div class="name"><span class="nm">' + esc(t.label) + '</span>' + badge + '</div>' +
+        '<div class="bigrow baseline" style="flex-wrap:wrap"><span class="big num">' + t.obsFt.toFixed(1) +
+        '</span><span class="unit">ft</span></div>' +
+        '<div class="line num meas">' + etTime(t.obsAt) + ' sensor' +
+        (r != null ? ' · ' + (r >= 0 ? "+" : "−") + Math.abs(r).toFixed(1) + ' vs predicted' : "") + '</div>' +
+        tag + "</div>";
+    } else {
+      html += '<div class="pred tide measured unavailable"><div class="name"><span class="nm">' + esc(t.label) + '</span>' + badge + '</div>' +
+        '<div class="big">No sensor reading</div>' + tag + "</div>";
+    }
+  }
+  return html;
 }
 function currentSpeedClass(kt) {
   return kt != null && kt > 4 ? " cur-alert-pink"
     : kt != null && kt > 2 ? " cur-alert" : "";
 }
 function currentCardHtml(c) {
-  if (!c.ok) {
-    return '<div class="pred current unavailable"><div class="name">' + esc(c.label) + '</div>' +
-      '<div class="big">Unavailable</div><div class="obs">no prediction right now</div></div>';
+  var showPred = c.showPred !== false, showAct = !!c.showAct;
+  var html = "";
+  var tag = '<div class="obs num vtag">' + (c.act && c.act.ports ? "PORTS · " : "") + esc(c.sid || "") + "</div>";
+  if (showPred) {
+    if (!c.ok) {
+      html += '<div class="pred current predicted unavailable"><div class="name"><span class="nm">' + esc(c.label) + '</span>' + '</div>' +
+        '<div class="big">Unavailable</div><div class="obs">no prediction right now</div></div>';
+    } else {
+      var nowCls = c.nowPhase === "slack" ? "" : currentSpeedClass(c.nowKt);
+      html += '<div class="pred current predicted"><div class="name"><span class="nm">' + esc(c.label) + '</span>' +
+        ' <span class="mbadge m-pred" title="Computed from the current tables">PREDICTED</span></div>' +
+        '<div class="bigrow baseline" style="flex-wrap:wrap"><span class="big num' + nowCls + '">' +
+        (c.nowPhase === "slack" ? "slack" : c.nowKt != null ? "≈" + c.nowKt.toFixed(1) : "—") +
+        "</span>" +
+        (c.nowPhase !== "slack" ? '<span class="unit' + nowCls + '">kt now</span>' : "") +
+        (c.nowPhase && c.nowPhase !== "slack"
+          ? '<span class="trend">' + c.nowPhase +
+            (c.nowDirCompass ? " toward " + c.nowDirCompass : "") + "</span>" : "") +
+        "</div>";
+      var evHtml = c.events.map(function (e, i) {
+        var ev = etDayLabel(e.at) + etTime(e.at) + " " +
+          (e.type === "slack" ? "slack"
+            : "max " + e.type + ' <span class="' + currentSpeedClass(e.kt).trim() + '">' +
+              e.kt.toFixed(1) + " kt</span>" + (e.dirCompass ? " " + e.dirCompass : ""));
+        return i === 0 ? '<span class="ev-next">' + ev + "</span>" : ev;
+      });
+      for (var i = 0; i < evHtml.length; i += 2) {
+        html += '<div class="line num">' + evHtml.slice(i, i + 2).join(" · ") + "</div>";
+      }
+      if (c.note) html += '<div class="obs">' + esc(c.note) + "</div>";
+      html += '<div class="obs num vtag">' + esc(c.sid || "") + "</div></div>";
+    }
   }
-  var nowCls = c.nowPhase === "slack" ? "" : currentSpeedClass(c.nowKt);
-  var html = '<div class="pred current"><div class="name">' + esc(c.label) + '</div>' +
-    '<div class="bigrow baseline" style="flex-wrap:wrap"><span class="big num' + nowCls + '">' +
-    (c.nowPhase === "slack" ? "slack" : c.nowKt != null ? "≈" + c.nowKt.toFixed(1) : "—") +
-    "</span>" +
-    (c.nowPhase !== "slack" ? '<span class="unit' + nowCls + '">kt now</span>' : "") +
-    (c.nowPhase && c.nowPhase !== "slack"
-      ? '<span class="trend">' + c.nowPhase +
-        (c.nowDirCompass ? " toward " + c.nowDirCompass : "") + "</span>" : "") +
-    "</div>";
-  var evHtml = c.events.map(function (e, i) {
-    var ev = etDayLabel(e.at) + etTime(e.at) + " " +
-      (e.type === "slack" ? "slack"
-        : "max " + e.type + ' <span class="' + currentSpeedClass(e.kt).trim() + '">' +
-          e.kt.toFixed(1) + " kt</span>" + (e.dirCompass ? " " + e.dirCompass : ""));
-    return i === 0 ? '<span class="ev-next">' + ev + "</span>" : ev;
-  });
-  for (var i = 0; i < evHtml.length; i += 2) {
-    html += '<div class="line num">' + evHtml.slice(i, i + 2).join(" · ") + "</div>";
+  if (showAct) {
+    var badge = ' <span class="mbadge m-live" title="Real current-meter reading">● ACTUAL</span>';
+    var a = c.act;
+    if (a) {
+      var aCls = a.phase === "slack" ? "" : currentSpeedClass(a.kt);
+      html += '<div class="pred current measured"><div class="name"><span class="nm">' + esc(c.label) + '</span>' + badge + '</div>' +
+        '<div class="bigrow baseline" style="flex-wrap:wrap"><span class="big num' + aCls + '">' +
+        (a.phase === "slack" ? "slack" : a.kt.toFixed(1)) + "</span>" +
+        (a.phase !== "slack" ? '<span class="unit' + aCls + '">kt</span><span class="trend">' + a.phase +
+          " toward " + esc(compass(a.dir)) + "</span>" : '<span class="unit">' + a.kt.toFixed(1) + ' kt</span>') +
+        '</div><div class="line num meas">' + etTime(a.at) + ' sensor · ' + Math.round(a.dir) + '°T</div>' +
+        '<div class="obs num vtag">PORTS · ' + esc(a.sid) + "</div></div>";
+    } else {
+      html += '<div class="pred current measured unavailable"><div class="name"><span class="nm">' + esc(c.label) + '</span>' + badge + '</div>' +
+        '<div class="big">No sensor reading</div><div class="obs num vtag">PORTS</div></div>';
+    }
   }
-  if (c.note) html += '<div class="obs">' + esc(c.note) + "</div>";
-  return html + "</div>";
+  return html;
+}
+// Latest reading from a real PORTS current meter (knots, direction the water flows
+// toward, degrees true). Anything older than 60 minutes is treated as no reading.
+function currentActual(st, now) {
+  var url = COOPS + "?range=2&station=" + st.id +
+    "&product=currents&units=english&time_zone=lst_ldt&format=json&" + APP_PARAM;
+  return fetchJson(url).then(function (json) {
+    var rows = (json && json.data) || [];
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var row = rows[i];
+      if (!row || row.s == null || row.s === "" || row.d == null || row.d === "" || !row.t) continue;
+      var kt = Number(row.s), dir = Number(row.d), iso = easternWallTimeToIso(row.t);
+      if (!isFinite(kt) || !isFinite(dir) || !iso) continue;
+      if (now - Date.parse(iso) > 60 * 60000) return null;
+      var diff = Math.abs(((dir - st.floodDir) % 360 + 540) % 360 - 180);
+      // diff is the angle (0-180) between the flow and the flood direction.
+      var phase = kt < 0.3 ? "slack" : diff < 90 ? "flood" : "ebb";
+      return { kt: kt, dir: dir, at: iso, phase: phase, sid: st.id, ports: st.ports };
+    }
+    return null;
+  }).catch(function () { return null; });
 }
 
-var dashState = { stations: [], tides: [], currents: [], fetchedAt: null, error: false, loading: true };
+var dashState = { stations: [], vis: [], tides: [], currents: [], fetchedAt: null, error: false, loading: true };
 var dashFetchSeq = 0;
 /* Each of the three box rows collapses independently; the label
    line (with its Show button) stays so the row can come back.
    In-memory only, like the map toggles — a reload starts expanded. */
-var rowOpen = { strip: true, tide: true, current: true };
-var ROW_NAMES = { strip: "Wind and Seas", tide: "Tide", current: "Current" };
+var rowOpen = { strip: true, vis: true, tide: true, current: true };
+var ROW_NAMES = { strip: "Wind and Seas", vis: "Visibility", tide: "Tide", current: "Current" };
 function rowToggleHtml(row, cls) {
   return '<button type="button" class="' + cls + '" data-action="row-toggle" data-row="' + row +
     '" aria-expanded="' + String(rowOpen[row]) + '" aria-label="' +
@@ -1820,8 +2323,34 @@ function rowToggleHtml(row, cls) {
    note (updated time) rides alongside the label, and the header
    buttons sit at the right end of the same line, so there is no
    separate header row above the boxes. */
+/* Theme: Auto follows the device, Light and Dark force it. Saved per browser. */
+var THEME_KEY = "copilot-dashboard-theme";
+function getTheme() {
+  try { var t = window.localStorage.getItem(THEME_KEY); if (t === "light" || t === "dark") return t; }
+  catch (e) { /* storage unavailable: auto */ }
+  return "auto";
+}
+function applyTheme(t) {
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  var meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute("content", t === "auto" ? "light dark" : t);
+}
+function themeLabel(t) { return t === "dark" ? "☾ Dark" : t === "light" ? "☀ Light" : "◐ Auto"; }
+function cycleTheme() {
+  var cur = getTheme(), next = cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto";
+  try { if (next === "auto") window.localStorage.removeItem(THEME_KEY);
+        else window.localStorage.setItem(THEME_KEY, next); } catch (e) { /* not saved */ }
+  applyTheme(next);
+  document.querySelectorAll('[data-action="theme"]').forEach(function (b) {
+    b.textContent = themeLabel(next);
+  });
+}
+applyTheme(getTheme());
 function stripButtonsHtml() {
   return '<div class="head-btns">' +
+    '<button type="button" class="head-btn" data-action="theme" title="Switch between automatic, dark and light">' +
+      themeLabel(getTheme()) + "</button>" +
     '<button type="button" class="head-btn" data-action="picker">⚙ Choose stations</button>' +
     '<button type="button" class="head-btn" data-action="refresh"' +
       (dashState.loading ? " disabled" : "") + ">" +
@@ -1877,9 +2406,9 @@ function renderDashboard() {
     /* The row's Hide/Show rides the last group on the line (Seas
        when present, else Wind) so it sits at the row's right end. */
     strip.innerHTML = '<div class="strip-row">' +
-      stripGroupHtml("Wind", windCards.map(stationCardHtml).join(""), windCards.length,
+      stripGroupHtml("Wind" + WIND_LEGEND, windCards.map(stationCardHtml).join(""), windCards.length,
         updatedText, true, !seasCards.length) +
-      stripGroupHtml("Seas", seasCards.map(stationCardHtml).join(""), seasCards.length,
+      stripGroupHtml("Seas" + SEAS_LEGEND, seasCards.map(stationCardHtml).join(""), seasCards.length,
         windCards.length ? "" : updatedText, !windCards.length, true) +
       "</div>";
   } else if (selection.wind.length || selection.wave.length) {
@@ -1901,6 +2430,29 @@ function renderDashboard() {
     strip.innerHTML = stripFallback;
   }
 
+  var visBody = $("vis-body");
+  // Airports (NWS/FAA) on the left, NOAA PORTS sensors on the right; order within each group is kept.
+  var visAir = dashState.vis.filter(function (v) { return v.source !== "ports"; });
+  var visPorts = dashState.vis.filter(function (v) { return v.source === "ports"; });
+  var visCards = visAir.concat(visPorts).map(visCardHtml).join("");
+  var visCount = dashState.fetchedAt ? dashState.vis.length : selection.vis.length;
+  if (!dashState.fetchedAt) {
+    visCards = "";
+    for (var vi = 0; vi < selection.vis.length; vi++) {
+      visCards += '<div class="station vis unavailable"><div class="name">&nbsp;</div>' +
+        '<div class="big">Loading…</div></div>';
+    }
+  }
+  visBody.innerHTML = visCount
+    ? '<div class="vis-group"><div class="label-row"><h2 class="strip-label">Visibility ' +
+      '<span class="strip-meta num">nautical miles</span></h2>' +
+      '<span class="vis-legend"><span class="vl vl-air"></span>Airport (NWS/FAA)' +
+      '<span class="vl vl-ports"></span>NOAA PORTS sensor</span>' +
+      '<span class="spacer"></span>' +
+      rowToggleHtml("vis", "head-btn strip-toggle") + "</div>" +
+      (rowOpen.vis ? '<div class="strip-grid">' + visCards + "</div>" : "") + "</div>"
+    : "";
+
   var pred = $("pred-body");
   if (dashState.error && !dashState.fetchedAt) {
     pred.innerHTML = predSectionHtml("Tide",
@@ -1908,11 +2460,11 @@ function renderDashboard() {
       true, "tide");
   } else if (!dashState.fetchedAt) {
     pred.innerHTML =
-      (selection.tide.length
+      (selection.tide.length || selection.tideact.length
         ? predSectionHtml("Tide", '<p class="empty-note">Loading…</p>', true, "tide") : "") +
-      (selection.current.length
+      (selection.current.length || selection.currentact.length
         ? predSectionHtml("Current", '<p class="empty-note">Loading…</p>',
-            !selection.tide.length, "current") : "") ||
+            !(selection.tide.length || selection.tideact.length), "current") : "") ||
       predSectionHtml("Tide", '<p class="empty-note">Loading…</p>', true, "tide");
   } else if (dashState.tides.length === 0 && dashState.currents.length === 0) {
     pred.innerHTML = predSectionHtml("Tide",
@@ -1922,11 +2474,11 @@ function renderDashboard() {
   } else {
     pred.innerHTML =
       (dashState.tides.length
-        ? predSectionHtml("Tide",
+        ? predSectionHtml("Tide" + TIDE_LEGEND,
             '<div class="pred-grid tides">' + dashState.tides.map(tideCardHtml).join("") + "</div>",
             true, "tide") : "") +
       (dashState.currents.length
-        ? predSectionHtml("Current",
+        ? predSectionHtml("Current" + CURRENT_LEGEND,
             '<div class="pred-grid currents">' + dashState.currents.map(currentCardHtml).join("") + "</div>",
             !dashState.tides.length, "current") : "");
   }
@@ -1939,8 +2491,9 @@ function fetchDashboard() {
   var now = Date.now();
   var windStations = selectedInOrder("wind", selection.wind);
   var waveStations = selectedInOrder("wave", selection.wave);
-  var tideStations = selectedInOrder("tide", selection.tide);
-  var currentStations = selectedInOrder("current", selection.current);
+  function unionKeys(a, b) { return a.concat(b.filter(function (k) { return a.indexOf(k) < 0; })); }
+  var tideStations = selectedInOrder("tide", unionKeys(selection.tide, selection.tideact));
+  var currentStations = selectedInOrder("current", unionKeys(selection.current, selection.currentact));
 
   var windPromise = Promise.all(windStations.map(function (s) {
     return s.source === "ports" ? portsWind(s) : nwsWind(s);
@@ -1971,15 +2524,39 @@ function fetchDashboard() {
         up.observedAt > (w.observedAt || "")) ? up : w;
     });
   });
-  var tidePromise = Promise.all(tideStations.map(function (s) { return tideStation(s, now); }));
-  var currentPromise = Promise.all(currentStations.map(function (s) { return currentStation(s, now); }));
+  var visStations = selectedInOrder("vis", selection.vis);
+  var visPromise = Promise.all(visStations.map(function (s) {
+    return s.source === "ports" ? portsVis(s) : nwsVis(s);
+  }));
+  var tidePromise = Promise.all(tideStations.map(function (s) {
+    return tideStation(s, now).then(function (o) {
+      o.showPred = selection.tide.indexOf(s.key) >= 0;
+      o.showAct = selection.tideact.indexOf(s.key) >= 0;
+      return o;
+    });
+  }));
+  var currentPromise = Promise.all(currentStations.map(function (s) {
+    var showAct = selection.currentact.indexOf(s.key) >= 0;
+    var actSt = CURRENT_ACT_CATALOG.filter(function (a) { return a.key === s.key; })[0];
+    return Promise.all([
+      currentStation(s, now),
+      showAct && actSt ? currentActual(actSt, now) : Promise.resolve(null)
+    ]).then(function (r) {
+      var o = r[0];
+      o.showPred = selection.current.indexOf(s.key) >= 0;
+      o.showAct = showAct && !!actSt;
+      o.act = r[1];
+      return o;
+    });
+  }));
 
-  return Promise.all([windPromise, wavePromise, tidePromise, currentPromise])
+  return Promise.all([windPromise, wavePromise, tidePromise, currentPromise, visPromise])
     .then(function (res) {
       if (seq !== dashFetchSeq) return;
       dashState.stations = res[0].concat(res[1]);
       dashState.tides = res[2];
       dashState.currents = res[3];
+      dashState.vis = res[4];
       dashState.fetchedAt = new Date(now).toISOString();
       dashState.error = false;
       dashState.loading = false;
@@ -2024,6 +2601,7 @@ function openPicker() {
     'aria-modal="true" aria-label="Choose stations">' +
     '<div class="picker-head"><h2>Choose stations</h2>' +
     '<span class="status" role="status">Tap to add or remove — saved in this browser</span>' +
+    '<button type="button" class="picker-reset" id="picker-save-defaults">Save as defaults</button>' +
     '<button type="button" class="picker-reset" id="picker-reset">Reset to defaults</button>' +
     '<button type="button" class="picker-done" id="picker-done">Done</button></div>';
   GROUPS.forEach(function (g) {
@@ -2032,7 +2610,7 @@ function openPicker() {
       '<div class="picker-grid">';
     stationOrder(g.key, CATALOGS[g.key]).forEach(function (item) {
       html += '<label class="picker-row"><input type="checkbox" data-group="' + g.key +
-        '" data-key="' + item.key + '"><span>' + esc(item.label) + "</span></label>";
+        '" data-key="' + item.key + '"><span>' + esc(item.label) + (item.ports ? " · PORTS" : "") + "</span></label>";
     });
     html += "</div></fieldset>";
   });
@@ -2040,6 +2618,11 @@ function openPicker() {
   host.innerHTML = html;
   renderPicker();
   $("picker-done").addEventListener("click", closePicker);
+  $("picker-save-defaults").addEventListener("click", function () {
+    var btn = this, ok = saveUserDefaults(selection);
+    btn.textContent = ok ? "Saved ✓" : "Could not save";
+    setTimeout(function () { btn.textContent = "Save as defaults"; }, 2000);
+  });
   $("picker-reset").addEventListener("click", function () {
     applySelection(JSON.parse(JSON.stringify(DEFAULT_SELECTION)));
   });
@@ -2261,7 +2844,7 @@ function renderAisStatus() {
 
 // ------------------------------------------------------------ chart
 var map = null, routeLayers = [], casings = [], wptLayer = null, wptMarkers = [],
-  trafficLayer = null, radarLayer = null, whaleLayer = null, whaleOn = false, whaleLoaded = false, radarOn = false, radarTimer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
+  trafficLayer = null, radarLayer = null, whaleLayer = null, whaleLoaded = false, radarOn = false, radarTimer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
 var selected = -1, searchQuery = "", showWpt = true, showRoutes = true, showNames = false, trafficOn = false;
 
 function setChartStatus(msg) {
@@ -2276,6 +2859,20 @@ function initChart() {
   trafficPane.style.pointerEvents = "none";
   var whalePane = map.createPane("whalePane");
   whalePane.style.zIndex = "345";
+  // Voluntary dynamic areas draw above the seasonal ones, so where the two overlap
+  // the translucent yellow lies over the red and the overlap shows as orange.
+  map.createPane("whaleDmaPane").style.zIndex = "346";
+  map.createPane("whaleBuoyPane").style.zIndex = "347";   // listening buoys sit on top of the areas
+  // Dynamic-area labels are hidden when zoomed far out, where they would pile up.
+  function whaleLabelZoom() {
+    map.getContainer().classList.toggle("no-whale-labels", map.getZoom() < 7);
+  }
+  map.on("zoomend", whaleLabelZoom);
+  map.on("zoomend moveend", function () { setTimeout(whaleDeclutter, 0); });
+  whaleLabelZoom();
+  var ovPane = map.createPane("ovPane");   // wind / seas forecast overlays sit under the radar
+  ovPane.style.zIndex = "338";
+  ovPane.style.pointerEvents = "none";
   var radarPane = map.createPane("radarPane");
   radarPane.style.zIndex = "340";
   radarPane.style.pointerEvents = "none";
@@ -2643,64 +3240,322 @@ function pickProp(p, re) {
   for (var k in p) if (re.test(k) && p[k] != null && p[k] !== "") return p[k];
   return null;
 }
+// Three layer switches: all seasonal (SMA) areas, only the seasonal areas in effect now,
+// and the voluntary dynamic (DMA / Slow Zone) areas. Every area under a switch that is on
+// is drawn; the list under the switches only names the areas and their dates.
+var whaleAllOn = false, whaleEffOn = false, whaleDmaOn = false, whaleZones = {}, whaleCounts = null;
+// Per-area picks saved by earlier versions are no longer used.
+try {
+  window.localStorage.removeItem("copilot-dashboard-whale-picks-v1");
+  window.localStorage.removeItem("nemp-whale-picks-v1");
+} catch (e) { /* storage blocked */ }
+// Each area becomes one layer with one permanent label (name and dates) on its largest
+// piece; the label hides when zoomed far out. keyOf separates areas that share a name,
+// such as two dynamic areas both called "Cape Cod Bay".
+function addWhaleZones(type, feats, nameOf, styleOf, popupOf, labelOf, whenOf, keyOf) {
+  var pane = type === "dma" ? "whaleDmaPane" : "whalePane";
+  var groups = {}, names = {};
+  feats.forEach(function (f) {
+    var p = f.properties || {};
+    var nm = String(nameOf(p));
+    var key = keyOf ? String(keyOf(p, nm)) : nm;
+    names[key] = nm;
+    (groups[key] = groups[key] || []).push(f);
+  });
+  Object.keys(groups).forEach(function (key) {
+    var nm = names[key];
+    var first = groups[key][0].properties || {};
+    var activeNow = type === "sma" ? smaActiveNow(first) : true;
+    var layer = L.geoJSON({ type: "FeatureCollection", features: groups[key] }, {
+      pane: pane,
+      style: function () { return styleOf(activeNow); },
+      onEachFeature: function (f, lyr) { lyr.bindPopup(popupOf(f.properties || {}, nm, activeNow)); }
+    });
+    var big = null, bigA = -1;
+    layer.eachLayer(function (l) {
+      if (!l.getBounds) return;
+      var bb = l.getBounds();
+      var ar = (bb.getNorth() - bb.getSouth()) * (bb.getEast() - bb.getWest());
+      if (ar > bigA) { bigA = ar; big = l; }
+    });
+    // Seasonal labels sit just above an area's middle and dynamic ones just below,
+    // so where the two kinds overlap their labels don't land on top of each other.
+    if (big) big.bindTooltip(labelOf(first, nm, activeNow), {
+      permanent: true, direction: type === "dma" ? "bottom" : "top", opacity: 1,
+      className: "whale-label whale-" + type + "-label" + (activeNow ? "" : " whale-off")
+    });
+    whaleZones[type + ":" + key] = { type: type, name: nm, layer: layer, activeNow: activeNow,
+      when: whenOf(first) };
+  });
+}
+function smaWhen(p) {
+  return (p.st_mo && p.end_mo) ? MONTHS[+p.st_mo] + " " + p.st_day + " – " +
+    MONTHS[+p.end_mo] + " " + p.end_day : "";
+}
+// NOAA writes dynamic-area expiry times like "19-DEC-2026 00:00:01" (Eastern). Safari
+// can't read that format, so it is taken apart here: "Dec 19 0000".
+function whaleExpText(v) {
+  var m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(String(v == null ? "" : v));
+  if (!m) return whaleShortDate(v);
+  var mo = m[2].charAt(0).toUpperCase() + m[2].slice(1).toLowerCase();
+  var yr = +m[3] !== new Date().getFullYear() ? ", " + m[3] : "";
+  var tm = m[4] != null ? " " + ("0" + m[4]).slice(-2) + m[5] : "";
+  return mo + " " + (+m[1]) + yr + tm;
+}
+function whaleShortDate(v) {
+  if (v == null || v === "") return null;
+  var n = Number(v);
+  var d = isFinite(n) && n > 1e9 ? new Date(n < 1e12 ? n * 1000 : n) : new Date(v);
+  if (isNaN(d.getTime())) return null;
+  var opts = { timeZone: "America/New_York", month: "short", day: "numeric" };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return new Intl.DateTimeFormat("en-US", opts).format(d);
+}
+// Dates a voluntary dynamic area is in effect, from whatever start / end fields the
+// NOAA record carries ("" if it carries neither).
+function whaleDmaDates(p) {
+  var st = whaleShortDate(pickProp(p, /start|begin|effective|eff_|issue|creat|post/i));
+  var en = whaleExpText(pickProp(p, /exp|until|^end/i));
+  return st && en ? st + " – " + en : en ? "Expires " + en : st ? "From " + st : "";
+}
+// Area labels are pinned to the middle of each area, so areas over the same water (a
+// renewed dynamic area, or a dynamic area inside a seasonal one) would stack their
+// labels on top of each other. After each zoom or pan, any label that overlaps one
+// above it is nudged down just far enough to clear it.
+function whaleDeclutter() {
+  if (!map) return;
+  var els = Array.prototype.slice.call(map.getContainer().querySelectorAll(".leaflet-tooltip.whale-label"));
+  els.forEach(function (el) { el.style.marginTop = "0px"; });
+  var boxes = els.map(function (el) { return { el: el, r: el.getBoundingClientRect() }; })
+    .filter(function (b) { return b.r.width > 0; })
+    .sort(function (a, b) { return a.r.top - b.r.top || a.r.left - b.r.left; });
+  var placed = [];
+  boxes.forEach(function (b) {
+    var shift = 0, moved = true, guard = 0;
+    while (moved && guard++ < 20) {
+      moved = false;
+      for (var i = 0; i < placed.length; i++) {
+        var p = placed[i];
+        var top = b.r.top + shift, bottom = b.r.bottom + shift;
+        if (b.r.left < p.right && b.r.right > p.left && top < p.bottom && bottom > p.top) {
+          shift = p.bottom - b.r.top + 2;
+          moved = true;
+        }
+      }
+    }
+    if (shift) b.el.style.marginTop = shift + "px";
+    placed.push({ left: b.r.left, right: b.r.right, top: b.r.top + shift, bottom: b.r.bottom + shift });
+  });
+}
 function loadWhaleZones() {
   whaleLayer = L.layerGroup();
-  var note = $("whale-note");
-  var counts = { sma: 0, dma: 0, smaErr: false, dmaErr: false };
-  function finish() {
-    var parts = [];
-    parts.push(counts.smaErr ? "Seasonal zones: could not load." :
-      "Seasonal (mandatory, red): " + counts.sma + " active now.");
-    parts.push(counts.dmaErr ? "Slow Zones/DMAs: could not load." :
-      "Slow Zones/DMAs (voluntary, yellow dashed): " + counts.dma + " active.");
-    note.innerHTML = esc(parts.join(" ")) + " 10 kn or less; mandatory for vessels 65 ft and up in " +
-      "seasonal zones. Approximate boundaries, not the official record — check NOAA Fisheries " +
-      "before you rely on them.";
-  }
+  whaleZones = {};
+  whaleCounts = { sma: 0, dma: 0, smaErr: false, dmaErr: false };
   var smaP = whaleQuery(WHALE_SMA_URL).then(function (feats) {
-    feats = feats.filter(function (f) { return smaActiveNow(f.properties || {}); });
-    counts.sma = feats.length;
-    L.geoJSON({ type: "FeatureCollection", features: feats }, {
-      pane: "whalePane",
-      style: { color: "#d62828", weight: 2, fillColor: "#d62828", fillOpacity: 0.18 },
-      onEachFeature: function (f, layer) {
-        var p = f.properties || {};
-        var when = (p.st_mo && p.end_mo) ? MONTHS[+p.st_mo] + " " + p.st_day + " – " +
-          MONTHS[+p.end_mo] + " " + p.end_day : "";
-        layer.bindPopup("<b>" + esc(p.zone_name || "Seasonal Management Area") + "</b><br>" +
-          "Mandatory 10 kn or less, vessels 65 ft+" + (when ? "<br>" + esc(when) : ""));
-      }
-    }).addTo(whaleLayer);
-  }).catch(function () { counts.smaErr = true; });
+    addWhaleZones("sma", feats,
+      function (p) { return p.zone_name || "Seasonal Management Area"; },
+      function (on) {
+        return on ? { color: "#c1121f", weight: 2, fillColor: "#e63946", fillOpacity: 0.32 }
+                  : { color: "#c1121f", weight: 2, dashArray: "4 4", fillColor: "#e63946", fillOpacity: 0.14 };
+      },
+      function (p, nm, on) {
+        var when = smaWhen(p);
+        return "<b>" + esc(nm) + "</b><br>Mandatory 10 kn or less, vessels 65 ft+" +
+          (when ? "<br>" + esc(when) : "") + (on ? "" : "<br><i>Not in effect now</i>");
+      },
+      function (p, nm, on) {
+        var when = smaWhen(p);
+        return "<b>" + esc(nm) + " SMA</b>" + (when ? "<br>" + esc(when) : "") + (on ? "" : " (off-season)");
+      },
+      smaWhen);
+  }).catch(function () { whaleCounts.smaErr = true; });
   var dmaP = fetchJson(WHALE_DMA_SVC + "?f=json", 20000).then(function (svc) {
     var layers = (svc && svc.layers) || [];
     var id = layers.length ? layers[0].id : 0;
     return whaleQuery(WHALE_DMA_SVC + "/" + id);
   }).then(function (feats) {
-    counts.dma = feats.length;
-    L.geoJSON({ type: "FeatureCollection", features: feats }, {
-      pane: "whalePane",
-      style: { color: "#e6a700", weight: 2, dashArray: "6 4", fillColor: "#ffd23f", fillOpacity: 0.22 },
-      onEachFeature: function (f, layer) {
-        var p = f.properties || {};
-        var name = pickProp(p, /^(name|zone_name|dma_name|zone)$/i) || "Right Whale Slow Zone / DMA";
-        var exp = whaleDate(pickProp(p, /expir|end_?date|expire/i));
-        layer.bindPopup("<b>" + esc(String(name)) + "</b><br>Voluntary 10 kn or less" +
-          (exp ? "<br>Expires " + esc(exp) : ""));
-      }
-    }).addTo(whaleLayer);
-  }).catch(function () { counts.dmaErr = true; });
-  return Promise.all([smaP, dmaP]).then(function () { finish(); whaleLoaded = true; });
+    var n = 0;
+    addWhaleZones("dma", feats,
+      function (p) { n++; return pickProp(p, /^(name|zone_name|dma_name|zone)$/i) || ("Slow Zone " + n); },
+      function () { return { color: "#b58900", weight: 2, dashArray: "6 4", fillColor: "#ffd60a", fillOpacity: 0.42 }; },
+      function (p, nm) {
+        var dts = whaleDmaDates(p);
+        var trig = String(p.TRIGGERTYPE || "").toLowerCase();
+        return "<b>" + esc(nm) + "</b><br>Voluntary 10 kn or less" + (dts ? "<br>" + esc(dts) : "") +
+          (trig === "a" ? "<br>Triggered by acoustic detection" : trig === "v" ? "<br>Triggered by sighting" : "");
+      },
+      function (p, nm) {
+        var dts = whaleDmaDates(p);
+        return "<b>" + esc(nm) + "</b>" + (dts ? "<br>" + esc(dts) : "");
+      },
+      whaleDmaDates,
+      function (p, nm) {
+        var id = pickProp(p, /^id$/i);
+        if (id == null) id = pickProp(p, /^objectid$/i);
+        return id != null ? nm + "#" + id : nm;
+      });
+  }).catch(function () { whaleCounts.dmaErr = true; });
+  return Promise.all([smaP, dmaP]).then(function () {
+    Object.keys(whaleZones).forEach(function (id) {
+      var z = whaleZones[id];
+      if (z.type === "sma" && z.activeNow) whaleCounts.sma++;
+      if (z.type === "dma") whaleCounts.dma++;
+    });
+    whaleLoaded = true;
+  });
+}
+function whaleNoteHtml() {
+  var c = whaleCounts, parts = [];
+  if (!c) return "Loading right whale areas…";
+  if (whaleAllOn || whaleEffOn) parts.push(c.smaErr ? "Seasonal areas: could not load." :
+    c.sma + " seasonal area" + (c.sma === 1 ? "" : "s") + " in effect now.");
+  if (whaleDmaOn) parts.push(c.dmaErr ? "Dynamic areas: could not load." :
+    c.dma + " voluntary dynamic area" + (c.dma === 1 ? "" : "s") + " active.");
+  return '<span class="wl-key"><i class="wl-sw wl-sma"></i>mandatory seasonal ' +
+    '<i class="wl-sw wl-dma"></i>voluntary dynamic ' +
+    '<i class="wl-sw wl-both"></i>overlap of the two</span><br>' +
+    esc(parts.join(" ")) + " 10 kn or less; mandatory for vessels 65 ft and up in seasonal areas. " +
+    "Approximate boundaries, not the official record — check NOAA Fisheries before you rely on them.";
+}
+function renderWhaleList() {
+  var host = $("whale-list");
+  if (!whaleLoaded) { host.style.display = "none"; return; }
+  var html = "";
+  [["sma", whaleAllOn || whaleEffOn, "Seasonal areas (mandatory)"], ["dma", whaleDmaOn, "Dynamic areas (voluntary)"]]
+    .forEach(function (t) {
+      if (!t[1]) return;
+      var ids = Object.keys(whaleZones).filter(function (id) {
+          var z = whaleZones[id];
+          return z.type === t[0] && (t[0] !== "sma" || whaleAllOn || z.activeNow);
+        })
+        .sort(function (a, b) { return whaleZones[a].name < whaleZones[b].name ? -1 : 1; });
+      html += '<div class="whale-sub">' + t[2] + "</div>";
+      if (!ids.length) html += '<div class="whale-empty">None listed right now.</div>';
+      ids.forEach(function (id) {
+        var z = whaleZones[id];
+        html += '<div class="whale-row">' + esc(z.name) +
+          (t[0] === "sma" ? "<small>" + (z.when ? esc(z.when) + " · " : "") +
+            (z.activeNow ? "in effect now" : "off-season") + "</small>"
+            : (z.when ? "<small>" + esc(z.when) + "</small>" : "")) + "</div>";
+      });
+    });
+  host.innerHTML = html;
+  host.style.display = html ? "" : "none";
 }
 function applyWhale() {
   if (!map) return;
+  var any = whaleAllOn || whaleEffOn || whaleDmaOn;
   var note = $("whale-note");
-  note.style.display = whaleOn ? "" : "none";
-  if (!whaleOn) { if (whaleLayer && map.hasLayer(whaleLayer)) map.removeLayer(whaleLayer); return; }
+  note.style.display = any ? "" : "none";
+  if (!any) {
+    $("whale-list").style.display = "none";
+    if (whaleLayer && map.hasLayer(whaleLayer)) map.removeLayer(whaleLayer);
+    return;
+  }
   if (!whaleLayer) {
-    note.textContent = "Loading right whale speed zones…";
-    loadWhaleZones().then(function () { if (whaleOn) whaleLayer.addTo(map); });
-  } else if (!map.hasLayer(whaleLayer)) whaleLayer.addTo(map);
+    note.textContent = "Loading right whale zones…";
+    loadWhaleZones().then(function () { applyWhale(); });
+    return;
+  }
+  if (!whaleLoaded) { note.textContent = "Loading right whale zones…"; return; }
+  note.innerHTML = whaleNoteHtml();
+  renderWhaleList();
+  if (!map.hasLayer(whaleLayer)) whaleLayer.addTo(map);
+  Object.keys(whaleZones).forEach(function (id) {
+    var z = whaleZones[id];
+    var want = z.type === "sma" ? (whaleAllOn || (whaleEffOn && z.activeNow)) : whaleDmaOn;
+    var has = whaleLayer.hasLayer(z.layer);
+    if (want && !has) whaleLayer.addLayer(z.layer);
+    if (!want && has) whaleLayer.removeLayer(z.layer);
+  });
+  setTimeout(whaleDeclutter, 0);
+}
+// ---------------------------------------------------- right whale acoustic listening buoys
+// NOAA NEFSC publishes the latest status of the Woods Hole real-time acoustic buoys:
+// "Detected" or "Not Detected" for right whale calls, after an analyst has reviewed them.
+// The feed does not say over what period a detection counts, so the label shows the
+// status and the time of the buoy's latest report.
+var WHALE_BUOY_URL = WHALE_ARC + "NEFSC_RightWhaleListeningPoints/FeatureServer/0";
+var BUOY_NAMES = { maca: "Cape Ann", maccb: "Cape Cod Bay", nybnw: "New York Bight NW",
+  nybse: "New York Bight SE", mdoc: "Ocean City", vacc: "Cape Charles", vanf: "Norfolk" };
+var buoyOn = false, buoyLayer = null, buoyTimer = null, buoyState = null;
+function buoyName(p) {
+  var m = /\/([a-z]+)\d+\//i.exec(String(p.SUMURL || p.DETAILEDURL || ""));
+  var code = m ? m[1].toLowerCase() : "";
+  return (BUOY_NAMES[code] || (code ? code.toUpperCase() : "Acoustic")) + " buoy";
+}
+// "20261216165117" is UTC.
+function buoyTime(v) {
+  var m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(v || ""));
+  return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null;
+}
+function buoyTimeText(d, withDay) {
+  if (!d) return "time not given";
+  var o = { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" };
+  if (withDay || Date.now() - d.getTime() > 20 * 3600000) { o.month = "short"; o.day = "numeric"; }
+  return new Intl.DateTimeFormat("en-US", o).format(d);
+}
+function loadBuoys() {
+  return whaleQuery(WHALE_BUOY_URL).then(function (feats) {
+    var lyr = L.layerGroup(), n = 0, det = 0;
+    feats.forEach(function (f) {
+      var p = f.properties || {};
+      var c = f.geometry && f.geometry.coordinates;
+      var lat = c ? c[1] : Number(p.LAT), lon = c ? c[0] : Number(p.LON);
+      if (!isFinite(lat) || !isFinite(lon)) return;
+      var detected = /^detected$/i.test(String(p.STATUS || "").trim());
+      var when = buoyTime(p.DATETIMESTRING);
+      var old = when && Date.now() - when.getTime() > 6 * 3600000;
+      var name = buoyName(p);
+      n++; if (detected) det++;
+      var mk = L.circleMarker([lat, lon], {
+        pane: "whaleBuoyPane", radius: 8, weight: 2,
+        color: detected ? "#7a0010" : "#444", fillColor: detected ? "#e01e37" : "#b8b8b8", fillOpacity: 0.95
+      });
+      mk.bindTooltip("<b>" + esc(name) + "</b><br>" + (detected ? "Right whale detected" : "Not detected") +
+        " · " + esc(buoyTimeText(when)) + (old ? " (old report)" : ""), {
+        permanent: true, direction: "right", offset: [10, 0], opacity: 1,
+        className: "whale-label whale-buoy-label" + (detected ? " buoy-det" : "")
+      });
+      mk.bindPopup("<b>" + esc(name) + "</b><br>" +
+        (detected ? "Right whale calls detected" : "No right whale calls detected") +
+        "<br>Latest report " + esc(buoyTimeText(when, true)) +
+        "<br><small>Detections are reviewed by an analyst before they are posted.</small>" +
+        '<br><a href="https://robots4whales.whoi.edu/" target="_blank" rel="noopener">Details on Robots4Whales</a>');
+      lyr.addLayer(mk);
+    });
+    if (buoyLayer && map.hasLayer(buoyLayer)) map.removeLayer(buoyLayer);
+    buoyLayer = lyr;
+    buoyState = { n: n, det: det, err: false, at: new Date() };
+  }).catch(function () {
+    buoyState = { n: 0, det: 0, err: true, at: new Date() };
+  });
+}
+function applyBuoys() {
+  if (!map) return;
+  var note = $("buoy-note");
+  if (!buoyOn) {
+    note.style.display = "none";
+    if (buoyLayer && map.hasLayer(buoyLayer)) map.removeLayer(buoyLayer);
+    if (buoyTimer) { clearInterval(buoyTimer); buoyTimer = null; }
+    return;
+  }
+  note.style.display = "";
+  if (!buoyTimer) buoyTimer = setInterval(function () { loadBuoys().then(applyBuoys); }, 10 * 60 * 1000);
+  if (!buoyState) {
+    note.textContent = "Loading acoustic buoys…";
+    loadBuoys().then(applyBuoys);
+    return;
+  }
+  if (buoyLayer && !map.hasLayer(buoyLayer)) buoyLayer.addTo(map);
+  note.innerHTML = buoyState.err
+    ? "Acoustic buoys: could not reach NOAA. Will try again in 10 minutes."
+    : '<span class="wl-key"><i class="wl-sw" style="background:#e01e37;border-radius:50%"></i>right whale detected ' +
+      '<i class="wl-sw" style="background:#b8b8b8;border-radius:50%"></i>not detected</span><br>' +
+      buoyState.det + " of " + buoyState.n + " buoys report right whale calls. " +
+      "Woods Hole real-time buoys via NOAA; each shows its latest report. Updated " +
+      esc(buoyTimeText(buoyState.at)) + ".";
+  setTimeout(whaleDeclutter, 0);
 }
 function applyRadar() {
   if (!map || !radarLayer) return;
@@ -2714,6 +3569,96 @@ function applyRadar() {
     if (map.hasLayer(radarLayer)) map.removeLayer(radarLayer);
     if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
   }
+}
+// ---------------------------------------------------- wind, seas and visibility forecast overlays
+// The NWS National Digital Forecast Database (NDFD) map server at digital.weather.gov draws the
+// forecast grids as map pictures (WMS). NOAA nowCOAST used to offer these too, but its NDFD
+// service was retired. The pictures load as plain images, so no CORS is needed and the page
+// works from GitHub Pages, a local file, or anywhere else.
+var OV_WMS = "https://digital.weather.gov/ndfd/wms";
+var OV_LEGEND = "https://digital.weather.gov/scripts/wxmap_legendImage.php";
+var OV = {
+  wind: { label: "Wind speed", unit: "kt", wms: "ndfd.conus.windspd",    el: "windspd" },
+  seas: { label: "Wave height", unit: "ft", wms: "ndfd.conus.waveheight", el: "waveheight" },
+  // NDFD visibility only runs about 30 hours ahead.
+  vis:  { label: "Visibility", unit: "mi", wms: "ndfd.conus.vis",        el: "vis", maxH: 30 }
+};
+Object.keys(OV).forEach(function (k) { OV[k].on = false; OV[k].layer = null; OV[k].failed = ""; });
+// Forecast valid time for the chosen offset, in the server's format (UTC, "YYYY-MM-DDTHH:00").
+// NDFD is hourly for about the first day and a half, then every 3 hours, so later times are
+// snapped to a 3-hour step that the server has.
+function ovHours() { return Number($("ov-time").value) || 0; }
+function ovTime() {
+  var h = ovHours();
+  var t = Math.round((Date.now() + h * 3600000) / 3600000) * 3600000;
+  if (h > 30) t = Math.round(t / 10800000) * 10800000;
+  return new Date(t).toISOString().slice(0, 13) + ":00";
+}
+function ovTooFar(key) { return OV[key].maxH != null && ovHours() > OV[key].maxH; }
+function ovBuild(key) {
+  var o = OV[key];
+  var lyr = L.tileLayer.wms(OV_WMS, {
+    layers: o.wms, styles: "", format: "image/png", transparent: true, version: "1.1.1",
+    uppercase: true, VTIT: ovTime(), opacity: 0.62, pane: "ovPane", minZoom: 3, maxZoom: 18,
+    attribution: "NWS NDFD forecast"
+  });
+  var ok = 0, bad = 0;
+  lyr.on("tileload", function () { ok++; });
+  lyr.on("tileerror", function () {
+    bad++;
+    if (!ok && bad >= 4 && o.layer === lyr) {
+      if (map.hasLayer(lyr)) map.removeLayer(lyr);
+      o.layer = null;
+      o.failed = "the NWS forecast server did not return map pictures.";
+      ovStatus();
+    }
+  });
+  return lyr;
+}
+function ovLegendHtml(key) {
+  var o = OV[key];
+  var src = OV_LEGEND + "?dataset=ndfd&element=" + o.el + "&region=conus&vt=" + ovTime() +
+    "&opacity=0.62&left=-8200000&bottom=4900000&right=-7700000&top=5300000&width=300&ms=nautical";
+  return '<div class="ov-leg-item"><b>' + esc(o.label) + "</b> (" + esc(o.unit) + ")" +
+    '<img class="ov-leg-img" alt="' + esc(o.label) + ' color scale" src="' + esc(src) + '"></div>';
+}
+function ovStatus() {
+  var any = false, msgs = [];
+  Object.keys(OV).forEach(function (k) {
+    if (!OV[k].on) return;
+    any = true;
+    if (OV[k].failed) msgs.push(OV[k].label + ": " + OV[k].failed);
+    else if (ovTooFar(k)) msgs.push(OV[k].label + " forecasts only go out about " + OV[k].maxH + " hours.");
+  });
+  $("ov-ctl").style.display = any ? "" : "none";
+  var live = Object.keys(OV).filter(function (k) { return OV[k].on && !OV[k].failed && !ovTooFar(k); });
+  $("ov-legend").innerHTML = live.map(ovLegendHtml).join("");
+  var when = "";
+  if (any) {
+    var d = new Date(ovTime() + ":00Z");
+    when = "Valid " + d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) + ". ";
+  }
+  $("ov-status").textContent = (msgs.length ? msgs.join(" ") + " " : "") +
+    (any ? when + "NWS NDFD forecast. Wave heights are shown over water only." : "");
+}
+function applyOverlay(key) {
+  if (!map) return;
+  var o = OV[key];
+  var show = o.on && !o.failed && !ovTooFar(key);
+  if (!o.on) o.failed = "";
+  if (!show) {
+    if (o.layer && map.hasLayer(o.layer)) map.removeLayer(o.layer);
+    ovStatus();
+    return;
+  }
+  if (!o.layer) o.layer = ovBuild(key);
+  else o.layer.setParams({ VTIT: ovTime() });
+  if (!map.hasLayer(o.layer)) o.layer.addTo(map);
+  ovStatus();
+}
+function applyOverlayTime() {
+  Object.keys(OV).forEach(function (k) { if (OV[k].on) { OV[k].failed = ""; applyOverlay(k); } });
+  ovStatus();
 }
 function applyTraffic() {
   if (!map || !trafficLayer) return;
@@ -2735,7 +3680,7 @@ function saveCopy() {
   var blob = new Blob([html], { type: "text/html" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "Northeast-Marine-Pilot-Dashboard.html";
+  a.download = "index.html";
   document.body.appendChild(a);
   a.click();
   setTimeout(function () {
@@ -2755,13 +3700,15 @@ function init() {
   fetchDashboard();
   fetchAis();
   setInterval(fetchDashboard, 10 * 60 * 1000);
+  setInterval(applyOverlayTime, 15 * 60 * 1000);   // keep the forecast hour in step with the clock
   setInterval(function () { if (aisState.on) fetchAis(); }, 60 * 1000);
 
   /* Header buttons are re-rendered with the label lines on every
      render, so their clicks are handled by delegation. */
   document.addEventListener("click", function (e) {
     var action = e.target && e.target.dataset && e.target.dataset.action;
-    if (action === "refresh") fetchDashboard();
+    if (action === "theme") cycleTheme();
+    else if (action === "refresh") fetchDashboard();
     else if (action === "picker") openPicker();
     else if (action === "save") saveCopy();
     else if (action === "row-toggle") {
@@ -2792,9 +3739,14 @@ function init() {
   $("show-names").addEventListener("change", function () {
     showNames = this.checked; applyWaypoints();
   });
-  $("whale").addEventListener("change", function () {
-    whaleOn = this.checked; applyWhale();
-  });
+  $("ov-wind").addEventListener("change", function () { OV.wind.on = this.checked; applyOverlay("wind"); });
+  $("ov-seas").addEventListener("change", function () { OV.seas.on = this.checked; applyOverlay("seas"); });
+  $("ov-vis").addEventListener("change", function () { OV.vis.on = this.checked; applyOverlay("vis"); });
+  $("ov-time").addEventListener("change", applyOverlayTime);
+  $("whale-all").addEventListener("change", function () { whaleAllOn = this.checked; applyWhale(); });
+  $("whale-eff").addEventListener("change", function () { whaleEffOn = this.checked; applyWhale(); });
+  $("whale-dma").addEventListener("change", function () { whaleDmaOn = this.checked; applyWhale(); });
+  $("whale-buoy").addEventListener("change", function () { buoyOn = this.checked; applyBuoys(); });
   $("radar").addEventListener("change", function () {
     radarOn = this.checked; applyRadar();
   });
@@ -2819,5 +3771,6 @@ if (document.readyState === "loading") {
 }
 
 </script>
-</body>
-</html>
+
+
+</body></html>
