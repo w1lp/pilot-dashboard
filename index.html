@@ -1102,6 +1102,12 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .leaflet-tooltip.whale-sma-label{background:rgba(255,235,236,.94);border:1px solid #c1121f;color:#6a0a12}
 .leaflet-tooltip.whale-sma-label.whale-off{opacity:.8 !important;border-style:dashed;font-weight:500}
 .no-whale-labels .leaflet-tooltip.whale-label{display:none}
+.leaflet-tooltip.buoywx-label{background:rgba(226,247,244,.95);border:1px solid #0b7a72;color:#073f3b;text-align:left}
+.bwx-row{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--border);background:transparent;
+  color:var(--text);font-size:13px;padding:6px 2px;cursor:pointer;line-height:1.3}
+.bwx-row small{color:var(--dim);font-size:11.5px}
+.bwx-row .bwx-obs{display:block}
+.bwx-row.bwx-off{opacity:.6;cursor:default}
 .leaflet-tooltip.whale-buoy-label{background:rgba(245,245,245,.94);border:1px solid #666;color:#333;text-align:left}
 .leaflet-tooltip.whale-buoy-label.buoy-det{background:rgba(255,232,235,.96);border-color:#a4001d;color:#6a0012}
 .whale-list{margin-top:4px}
@@ -1214,6 +1220,13 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
           </div>
         </div>
         <div class="tool-group">
+          <div class="tool-title">Buoys</div>
+          <div class="tool-grid">
+            <label class="tool-check"><input type="checkbox" id="buoywx-on"> NOAA &amp; NERACOOS weather and wave buoys (live)</label>
+          </div>
+          <div class="whale-list" id="buoywx-list" style="display:none"></div>
+        </div>
+        <div class="tool-group">
           <div class="tool-title">Right whale areas</div>
           <div class="tool-grid">
             <label class="tool-check"><input type="checkbox" id="whale-all"> All seasonal right whale areas</label>
@@ -1241,6 +1254,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
         </div>
         <div class="info-box" id="whale-note" style="display:none" role="status"></div>
         <div class="info-box" id="buoy-note" style="display:none" role="status"></div>
+        <div class="info-box" id="buoywx-note" style="display:none" role="status"></div>
         <div class="sel-route num" id="sel-route" style="display:none"></div>
       </div>
     </aside>
@@ -2169,10 +2183,11 @@ var SEAS_LEGEND = ' <span class="vis-legend"><span class="vl vl-sbuoy"></span>bu
   '<span class="vl vl-smodel"></span>model</span>';
 var PORTS_SHORT = { "Narragansett Bay": "Narr. Bay", "Cape Cod/Buzzards Bay": "Cape Cod/BB",
   "Boston Harbor": "Boston", "New Haven": "New Haven" };
-var CURRENT_LEGEND = ' <span class="vis-legend"><span class="vl vl-cact"></span>actual (sensor)' +
-  '<span class="vl vl-cpred"></span>predicted</span>';
-var TIDE_LEGEND = ' <span class="vis-legend"><span class="vl vl-tnoaa"></span>actual (sensor)' +
-  '<span class="vl vl-tpred"></span>predicted</span>';
+// Predicted first, then actual, matching the order of the tiles themselves.
+var CURRENT_LEGEND = ' <span class="vis-legend"><span class="vl vl-cpred"></span>predicted' +
+  '<span class="vl vl-cact"></span>actual (sensor)</span>';
+var TIDE_LEGEND = ' <span class="vis-legend"><span class="vl vl-tpred"></span>predicted' +
+  '<span class="vl vl-tnoaa"></span>actual (sensor)</span>';
 function visCardHtml(s) {
   var label = shortStationLabel(s.label);
   var srcCls = s.source === "ports" ? "vis-ports" : "vis-air";
@@ -2873,7 +2888,8 @@ function initChart() {
   // Voluntary dynamic areas draw above the seasonal ones, so where the two overlap
   // the translucent yellow lies over the red and the overlap shows as orange.
   map.createPane("whaleDmaPane").style.zIndex = "346";
-  map.createPane("whaleBuoyPane").style.zIndex = "347";   // listening buoys sit on top of the areas
+  map.createPane("whaleBuoyPane").style.zIndex = "347";
+  map.createPane("buoyWxPane").style.zIndex = "348";      // weather and wave buoys   // listening buoys sit on top of the areas
   // Dynamic-area labels are hidden when zoomed far out, where they would pile up.
   function whaleLabelZoom() {
     map.getContainer().classList.toggle("no-whale-labels", map.getZoom() < 7);
@@ -3509,6 +3525,218 @@ function applyWhale() {
   });
   setTimeout(whaleDeclutter, 0);
 }
+// ---------------------------------------------------- NOAA / NERACOOS weather and wave buoys
+// Every NDBC-listed buoy within 100 nm of the New England coast (Greenwich, CT to
+// Eastport, ME), from NDBC's active station list, Dec 16, 2026. Names are NDBC's,
+// shortened. Readings come from NOAA CoastWatch ERDDAP (cwwcNDBCMet, NDBC's standard
+// met data; IPMA mirror as fallback), read by JSONP so it works from any page. The six
+// NERACOOS Gulf of Maine buoys are also read from NERACOOS's own ERDDAP, which carries
+// their full wind and wave data; the newer reading of each kind wins.
+var BWX_STATIONS = [
+  { id: "44490", name: "West Bay of Fundy", lat: 44.66, lon: -66.37, op: "Env. Canada" },
+  { id: "44027", name: "Jonesport", lat: 44.2427, lon: -67.3433, op: "NDBC" },
+  { id: "44034", name: "I01 Eastern Maine Shelf", lat: 44.103, lon: -68.112, op: "NERACOOS", nera: "I01" },
+  { id: "44033", name: "F01 Penobscot Bay", lat: 44.055, lon: -68.996, op: "NERACOOS", nera: "F01" },
+  { id: "44032", name: "E01 Central Maine Shelf", lat: 43.715, lon: -69.355, op: "NERACOOS", nera: "E01" },
+  { id: "44007", name: "Portland", lat: 43.525, lon: -70.14, op: "NDBC" },
+  { id: "44037", name: "M01 Jordan Basin", lat: 43.497, lon: -67.876, op: "NERACOOS", nera: "M01" },
+  { id: "44005", name: "Gulf of Maine", lat: 43.201, lon: -69.127, op: "NDBC" },
+  { id: "44030", name: "B01 Western Maine Shelf", lat: 43.179, lon: -70.426, op: "NERACOOS", nera: "B01" },
+  { id: "44074", name: "Great Bay", lat: 43.071, lon: -70.868, op: "UNH" },
+  { id: "44073", name: "CO2 Gulf of Maine", lat: 43.02, lon: -70.54, op: "UNH" },
+  { id: "44098", name: "Jeffrey's Ledge", lat: 42.8, lon: -70.169, op: "UNH" },
+  { id: "44029", name: "A01 Massachusetts Bay", lat: 42.523, lon: -70.566, op: "NERACOOS", nera: "A01" },
+  { id: "44013", name: "Boston", lat: 42.346, lon: -70.651, op: "NDBC" },
+  { id: "44018", name: "Cape Cod (N of Provincetown)", lat: 42.203, lon: -70.154, op: "NDBC" },
+  { id: "44090", name: "Cape Cod Bay", lat: 41.84, lon: -70.329, op: "NERACOOS / WHG" },
+  { id: "44020", name: "Nantucket Sound", lat: 41.497, lon: -70.283, op: "NDBC" },
+  { id: "44085", name: "Buzzards Bay", lat: 41.387, lon: -71.032, op: "NERACOOS / WHG" },
+  { id: "44039", name: "Central Long Island Sound", lat: 41.138, lon: -72.655, op: "MySound" },
+  { id: "44097", name: "Block Island", lat: 40.966, lon: -71.123, op: "Scripps CDIP" },
+  { id: "44040", name: "Western Long Island Sound", lat: 40.956, lon: -73.58, op: "MySound" },
+  { id: "44022", name: "Execution Rocks", lat: 40.883, lon: -73.728, op: "MySound" },
+  { id: "44069", name: "Great South Bay", lat: 40.699, lon: -73.087, op: "Stony Brook" },
+  { id: "44017", name: "Montauk Point", lat: 40.693, lon: -72.049, op: "NDBC" },
+  { id: "44008", name: "Nantucket (54 nm SE)", lat: 40.5, lon: -69.254, op: "NDBC" },
+  { id: "44065", name: "New York Harbor Entrance", lat: 40.368, lon: -73.701, op: "NDBC" },
+  { id: "44025", name: "Long Island (S of Islip)", lat: 40.258, lon: -73.175, op: "NDBC" },
+  { id: "44091", name: "Barnegat", lat: 39.772, lon: -73.769, op: "USACE" },
+  { id: "44066", name: "Texas Tower #4", lat: 39.618, lon: -72.644, op: "NDBC" }
+];
+var BWX_KT = 1.943844, BWX_FT = 3.28084;
+var bwxOn = false, bwxLayer = null, bwxTimer = null, bwxData = null, bwxAt = null, bwxErr = false;
+var bwxMarkers = {};
+var BWX_LIST_KEY = "copilot-dashboard-buoy-list-open";
+var bwxListOpen = (function () {
+  try { return window.localStorage.getItem(BWX_LIST_KEY) === "1"; } catch (e) { return false; }
+})();
+function bwxNum(v) { return typeof v === "number" && isFinite(v) ? v : null; }
+// Keep the newer of two readings of one kind (wind, waves, temperatures).
+function bwxNewer(cur, cand) {
+  if (!cand || !cand.at) return cur;
+  return !cur || Date.parse(cand.at) > Date.parse(cur.at) ? cand : cur;
+}
+function bwxLoadCoastWatch() {
+  var ids = BWX_STATIONS.map(function (s) { return s.id; });
+  var q = "/erddap/tabledap/cwwcNDBCMet.json?station,time,WD,WSPD,GST,WVHT,DPD,MWD,ATMP,WTMP" +
+    "&station=~%22" + ids.join("|") + "%22&time%3E=now-6hours";
+  return fetchJsonp("https://coastwatch.pfeg.noaa.gov" + q, 30000)
+    .catch(function () { return fetchJsonp("https://erddap.ipma.pt" + q, 30000); })
+    .then(function (json) {
+      var out = {};
+      (((json && json.table) || {}).rows || []).forEach(function (r) {
+        var o = out[r[0]] = out[r[0]] || {};
+        var at = r[1];
+        if (bwxNum(r[3]) != null) o.wind = bwxNewer(o.wind, { at: at, dir: bwxNum(r[2]), ms: r[3], gustMs: bwxNum(r[4]) });
+        if (bwxNum(r[5]) != null) o.wave = bwxNewer(o.wave, { at: at, m: r[5], per: bwxNum(r[6]), dir: bwxNum(r[7]) });
+        if (bwxNum(r[8]) != null) o.air = bwxNewer(o.air, { at: at, c: r[8] });
+        if (bwxNum(r[9]) != null) o.water = bwxNewer(o.water, { at: at, c: r[9] });
+      });
+      return out;
+    });
+}
+function bwxLoadNeracoos(st) {
+  var B = "https://data.neracoos.org/erddap/tabledap/" + st.nera;
+  var tail = "&time%3E=now-6hours&orderByMax(%22time%22)";
+  return Promise.all([
+    fetchJson(B + "_met.json?time,wind_speed,wind_gust,wind_direction,air_temperature" + tail)
+      .then(function (j) { return (((j && j.table) || {}).rows || [])[0] || null; })
+      .catch(function () { return null; }),
+    fetchJson(B + "_waves.json?time,significant_wave_height,dominant_wave_period,mean_wave_direction" + tail)
+      .then(function (j) { return (((j && j.table) || {}).rows || [])[0] || null; })
+      .catch(function () { return null; })
+  ]).then(function (res) {
+    var m = res[0], w = res[1], o = {};
+    if (m && bwxNum(m[1]) != null) o.wind = { at: m[0], dir: bwxNum(m[3]), ms: m[1], gustMs: bwxNum(m[2]) };
+    if (m && bwxNum(m[4]) != null) o.air = { at: m[0], c: m[4] };
+    if (w && bwxNum(w[1]) != null) o.wave = { at: w[0], m: w[1], per: bwxNum(w[2]), dir: bwxNum(w[3]) };
+    return o;
+  });
+}
+function bwxLoad() {
+  var cw = bwxLoadCoastWatch().catch(function () { return null; });
+  var nera = Promise.all(BWX_STATIONS.filter(function (s) { return s.nera; }).map(function (s) {
+    return bwxLoadNeracoos(s).then(function (o) { return { id: s.id, o: o }; })
+      .catch(function () { return { id: s.id, o: {} }; });
+  }));
+  return Promise.all([cw, nera]).then(function (res) {
+    var data = res[0] || {};
+    bwxErr = !res[0] && !res[1].some(function (x) { return x.o.wind || x.o.wave; });
+    res[1].forEach(function (x) {
+      var o = data[x.id] = data[x.id] || {};
+      ["wind", "wave", "air", "water"].forEach(function (k) { o[k] = bwxNewer(o[k], x.o[k]); });
+    });
+    bwxData = data;
+    bwxAt = new Date();
+  });
+}
+function bwxLatest(o) {
+  var t = 0;
+  ["wind", "wave", "air", "water"].forEach(function (k) { if (o && o[k]) t = Math.max(t, Date.parse(o[k].at)); });
+  return t ? new Date(t).toISOString() : null;
+}
+function bwxWindText(w) {
+  if (!w) return "";
+  return (w.dir != null ? compass(w.dir) + " " : "") + Math.round(w.ms * BWX_KT) + " kt" +
+    (w.gustMs != null ? " G" + Math.round(w.gustMs * BWX_KT) : "");
+}
+function bwxWaveText(v) {
+  if (!v) return "";
+  return (v.m * BWX_FT).toFixed(1) + " ft" + (v.per != null ? " " + Math.round(v.per) + " s" : "") +
+    (v.dir != null ? " " + compass(v.dir) : "");
+}
+function bwxF(c) { return Math.round(c * 9 / 5 + 32) + "°F"; }
+// One short line for the map label and the list: wind, then waves.
+function bwxSummary(o) {
+  var parts = [];
+  if (o && o.wind) parts.push(bwxWindText(o.wind));
+  if (o && o.wave) parts.push(bwxWaveText(o.wave));
+  if (!parts.length && o && o.water) parts.push("water " + bwxF(o.water.c));
+  return parts.join(" · ");
+}
+function bwxPopup(st, o) {
+  var rows = [];
+  if (o.wind) rows.push("Wind " + bwxWindText(o.wind) + (o.wind.dir != null ? " (" + Math.round(o.wind.dir) + "°)" : "") +
+    " · " + etTime(o.wind.at));
+  if (o.wave) rows.push("Waves " + bwxWaveText(o.wave) + (o.wave.dir != null ? " (from " + Math.round(o.wave.dir) + "°)" : "") +
+    " · " + etTime(o.wave.at));
+  if (o.air) rows.push("Air " + bwxF(o.air.c));
+  if (o.water) rows.push("Water " + bwxF(o.water.c));
+  return "<b>" + esc(st.name) + "</b> · " + esc(st.id) + "<br><small>" + esc(st.op) + "</small><br>" +
+    (rows.length ? rows.map(esc).join("<br>") : "No report in the last 6 hours") +
+    '<br><a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(st.id) +
+    '" target="_blank" rel="noopener">NDBC station page</a>';
+}
+function bwxRender() {
+  if (!map) return;
+  var lyr = L.layerGroup();
+  bwxMarkers = {};
+  var reporting = 0;
+  BWX_STATIONS.forEach(function (st) {
+    var o = bwxData && bwxData[st.id];
+    var latest = bwxLatest(o);
+    if (!latest) return;   // not reporting: listed in the sidebar, not drawn
+    reporting++;
+    var old = Date.now() - Date.parse(latest) > 3 * 3600000;
+    var mk = L.circleMarker([st.lat, st.lon], {
+      pane: "buoyWxPane", radius: 7, weight: 2,
+      color: old ? "#555" : "#075e59", fillColor: old ? "#b8b8b8" : "#1fb5a8", fillOpacity: 0.95
+    });
+    mk.bindTooltip("<b>" + esc(st.name) + "</b><br>" + esc(bwxSummary(o) || "—") +
+      " · " + etTime(latest) + (old ? " (old)" : ""), {
+      permanent: true, direction: "right", offset: [9, 0], opacity: 1,
+      className: "whale-label buoywx-label"
+    });
+    mk.bindPopup(bwxPopup(st, o));
+    lyr.addLayer(mk);
+    bwxMarkers[st.id] = mk;
+  });
+  if (bwxLayer && map.hasLayer(bwxLayer)) map.removeLayer(bwxLayer);
+  bwxLayer = lyr;
+  if (bwxOn) bwxLayer.addTo(map);
+  bwxRenderList(reporting);
+  setTimeout(whaleDeclutter, 0);
+}
+function bwxRenderList(reporting) {
+  var host = $("buoywx-list");
+  var rows = BWX_STATIONS.map(function (st) {
+    var o = bwxData && bwxData[st.id];
+    var latest = bwxLatest(o);
+    return '<button type="button" class="bwx-row' + (latest ? "" : " bwx-off") + '" data-buoy="' + esc(st.id) + '">' +
+      '<span class="bwx-name">' + esc(st.name) + ' <small>' + esc(st.id) + "</small></span>" +
+      '<small class="bwx-obs">' + (latest ? esc(bwxSummary(o) || "—") + " · " + etTime(latest)
+        : "no report in the last 6 hours") + "</small></button>";
+  }).join("");
+  host.innerHTML = '<details class="whale-details" id="buoywx-details"' + (bwxListOpen ? " open" : "") +
+    "><summary>Buoy list <small>(" + reporting + " of " + BWX_STATIONS.length + " reporting)</small></summary>" +
+    rows + "</details>";
+  host.style.display = "";
+}
+function applyBuoyWx() {
+  if (!map) return;
+  var note = $("buoywx-note");
+  if (!bwxOn) {
+    note.style.display = "none";
+    $("buoywx-list").style.display = "none";
+    if (bwxLayer && map.hasLayer(bwxLayer)) map.removeLayer(bwxLayer);
+    if (bwxTimer) { clearInterval(bwxTimer); bwxTimer = null; }
+    return;
+  }
+  note.style.display = "";
+  if (!bwxTimer) bwxTimer = setInterval(function () { bwxLoad().then(applyBuoyWx); }, 10 * 60 * 1000);
+  if (!bwxData) {
+    note.textContent = "Loading buoys…";
+    bwxLoad().then(applyBuoyWx);
+    return;
+  }
+  bwxRender();
+  note.innerHTML = bwxErr
+    ? "Buoys: could not reach NOAA or NERACOOS. Will try again in 10 minutes."
+    : '<span class="wl-key"><i class="wl-sw" style="background:#1fb5a8;border-radius:50%"></i>reporting ' +
+      '<i class="wl-sw" style="background:#b8b8b8;border-radius:50%"></i>last report over 3 h old</span><br>' +
+      "NOAA NDBC and NERACOOS buoys within 100 nm of New England: wind (kt, from), waves (ft, period, from). " +
+      "Tap a buoy for air and water temperature. Updated " + esc(etTime(bwxAt.toISOString())) + ".";
+}
 // ---------------------------------------------------- right whale acoustic listening buoys
 // NOAA NEFSC publishes the latest status of the Woods Hole real-time acoustic buoys:
 // "Detected" or "Not Detected" for right whale calls, after an analyst has reviewed them.
@@ -3793,6 +4021,20 @@ function init() {
   $("whale-eff").addEventListener("change", function () { whaleEffOn = this.checked; applyWhale(); });
   $("whale-dma").addEventListener("change", function () { whaleDmaOn = this.checked; applyWhale(); });
   $("whale-buoy").addEventListener("change", function () { buoyOn = this.checked; applyBuoys(); });
+  $("buoywx-on").addEventListener("change", function () { bwxOn = this.checked; applyBuoyWx(); });
+  $("buoywx-list").addEventListener("toggle", function (e) {
+    if (!e.target || e.target.id !== "buoywx-details") return;
+    bwxListOpen = e.target.open;
+    try { window.localStorage.setItem(BWX_LIST_KEY, bwxListOpen ? "1" : "0"); } catch (err) { /* not saved */ }
+  }, true);
+  // Tapping a reporting buoy in the list centres the chart on it and opens its details.
+  $("buoywx-list").addEventListener("click", function (e) {
+    var row = e.target && e.target.closest && e.target.closest("[data-buoy]");
+    var mk = row && bwxMarkers[row.getAttribute("data-buoy")];
+    if (!mk) return;
+    map.setView(mk.getLatLng(), Math.max(map.getZoom(), 9));
+    mk.openPopup();
+  });
   $("whale-list").addEventListener("toggle", function (e) {
     if (!e.target || e.target.id !== "whale-details") return;
     whaleListOpen = e.target.open;
