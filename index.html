@@ -1906,6 +1906,28 @@ function erddapWaveRows(ids) {
 }
 var NERACOOS_WAVE_IDS = { "44090": true, "44013": true, "44020": true,
   "44008": true, "44025": true, "44065": true };
+// Scripps CDIP wave buoys (the number in NDBC's name, e.g. "Block Island, RI (154)").
+// CDIP's own THREDDS server answers cross-origin, so it is a live route that does not
+// depend on CoastWatch or a relay. Verified Dec 16, 2026: 154p1 and 260p1 matched NDBC.
+var CDIP_WAVE_IDS = { "44097": "154p1", "44085": "260p1", "44090": "221p1", "44091": "209p1" };
+function cdipWave(st) {
+  var base = "https://thredds.cdip.ucsd.edu/thredds/dodsC/cdip/realtime/" + CDIP_WAVE_IDS[st.id] + "_rt.nc";
+  return fetchText(base + ".dds", 15000).then(function (dds) {
+    var m = /waveTime\[waveTime = (\d+)\]/.exec(dds);
+    if (!m) return null;
+    var i = Number(m[1]) - 1;
+    return fetchText(base + ".ascii?waveTime[" + i + "],waveHs[" + i + "],waveTp[" + i + "],waveDp[" + i + "]", 15000);
+  }).then(function (txt) {
+    if (!txt) return null;
+    var val = function (name) {
+      var m = new RegExp(name + "\\[1\\]\\s+([-\\d.eE+]+)").exec(txt);
+      return m ? Number(m[1]) : null;
+    };
+    var t = val("waveTime"), hs = val("waveHs");
+    if (t == null || hs == null || !isFinite(hs) || hs < 0) return null;
+    return buoyStation(st, hs, val("waveTp"), val("waveDp"), new Date(t * 1000).toISOString());
+  }).catch(function () { return null; });
+}
 function waveStation(st, onUpgrade) {
   var realSources = [
     erddapWaveRows(selectedInOrder("wave", selection.wave).map(function (s) { return s.id; }))
@@ -1918,6 +1940,7 @@ function waveStation(st, onUpgrade) {
       .then(function (text) { return parseNdbcWave(text, st); })
       .catch(function () { return null; })
   ];
+  if (CDIP_WAVE_IDS[st.id]) realSources.push(cdipWave(st));
   if (NERACOOS_WAVE_IDS[st.id]) {
     realSources.push(
       fetchJson("https://data.neracoos.org/erddap/tabledap/NDBC_" + st.id +
@@ -1958,9 +1981,11 @@ function waveStation(st, onUpgrade) {
       shown = value;
       resolve(value);
     }
+    // The model is used only when no live report from the last 6 hours came in. A real
+    // report older than that still beats the model if the model itself can't be had.
     function fallback() {
-      if (best) { finish(best); return; }
-      modelFallback().then(finish);
+      if (best && Date.now() - Date.parse(best.observedAt) <= 6 * 3600000) { finish(best); return; }
+      modelFallback().then(function (m) { finish(m && m.ok ? m : (best || m)); });
     }
     // Don't hold the whole dashboard hostage to a hung relay: after
     // 10 s, show the best real report in hand (or the labeled model),
@@ -3632,7 +3657,13 @@ function bwxLoad() {
     return bwxLoadNeracoos(s).then(function (o) { return { id: s.id, o: o }; })
       .catch(function () { return { id: s.id, o: {} }; });
   }));
-  return Promise.all([cw, nera]).then(function (res) {
+  // Scripps CDIP wave buoys: waves straight from CDIP, which does not depend on CoastWatch.
+  var cdip = Promise.all(BWX_STATIONS.filter(function (s) { return CDIP_WAVE_IDS[s.id]; }).map(function (s) {
+    return cdipWave({ id: s.id, key: s.id, label: s.name }).then(function (b) {
+      return { id: s.id, o: b ? { wave: { at: b.observedAt, m: b.waveFt / BWX_FT, per: b.wavePeriodSec, dir: b.waveDirDeg } } : {} };
+    }).catch(function () { return { id: s.id, o: {} }; });
+  }));
+  return Promise.all([cw, Promise.all([nera, cdip]).then(function (r) { return r[0].concat(r[1]); })]).then(function (res) {
     var data = res[0] || {};
     bwxErr = !res[0] && !res[1].some(function (x) { return x.o.wind || x.o.wave; });
     res[1].forEach(function (x) {
