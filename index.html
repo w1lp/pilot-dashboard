@@ -1188,7 +1188,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
           <div class="tool-title">Routes</div>
           <div class="tool-grid">
             <label class="tool-check strong"><input type="checkbox" id="show-routes" checked=""> Show routes</label>
-            <label class="tool-check"><input type="checkbox" id="show-wpt" checked=""> Waypoints</label>
+            <label class="tool-check"><input type="checkbox" id="show-wpt"> Waypoints</label>
             <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
             <button type="button" class="tool-btn" id="show-all">Zoom to all</button>
           </div>
@@ -2859,7 +2859,7 @@ function renderAisStatus() {
 // ------------------------------------------------------------ chart
 var map = null, routeLayers = [], casings = [], wptLayer = null, wptMarkers = [],
   trafficLayer = null, radarLayer = null, whaleLayer = null, whaleLoaded = false, radarOn = false, radarTimer = null, aisLayer = null, aisMarkers = {}, routeBounds = null;
-var selected = -1, searchQuery = "", showWpt = true, showRoutes = true, showNames = false, trafficOn = false;
+var selected = -1, searchQuery = "", showWpt = false, showRoutes = true, showNames = false, trafficOn = false;
 
 function setChartStatus(msg) {
   var el = $("chart-status");
@@ -3007,7 +3007,7 @@ function initChart() {
     }
     m.addTo(wptLayer);
   });
-  wptLayer.addTo(map);
+  if (showWpt) wptLayer.addTo(map);   // waypoints start hidden; the Waypoints switch shows them
 
   // Fat-finger route picking: nearest visible route within 32 screen px.
   // While a route is selected only it counts, so tapping elsewhere deselects.
