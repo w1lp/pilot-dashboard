@@ -1217,8 +1217,8 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
           <div class="tool-title">Right whale areas</div>
           <div class="tool-grid">
             <label class="tool-check"><input type="checkbox" id="whale-all"> All seasonal right whale areas</label>
-            <label class="tool-check"><input type="checkbox" id="whale-eff"> Right whale seasonal areas in effect</label>
-            <label class="tool-check"><input type="checkbox" id="whale-dma"> Voluntary dynamic right whale areas</label>
+            <label class="tool-check"><input type="checkbox" id="whale-eff" checked> Right whale seasonal areas in effect</label>
+            <label class="tool-check"><input type="checkbox" id="whale-dma" checked> Voluntary dynamic right whale areas</label>
             <label class="tool-check"><input type="checkbox" id="whale-buoy"> Acoustic listening buoys (live)</label>
           </div>
           <div class="whale-list" id="whale-list" style="display:none"></div>
@@ -1454,29 +1454,23 @@ function selectedInOrder(groupKey, selectedKeys) {
     return selectedKeys.indexOf(s.key) >= 0;
   }));
 }
-// Clint's saved layout, Dec 16, 2026: exactly the stations he had
-// selected, in display order. These are the defaults a fresh copy
+// Clint's saved layout, Dec 16, 2026 (taken from his Safari window at 12:52 ET):
+// exactly the stations he had selected. These are the defaults a fresh copy
 // opens with and what "Reset to defaults" in the picker returns to.
 // Picks already saved in a browser (localStorage) are left untouched
 // and still win over these defaults until he resets.
 var DEFAULT_SELECTION = {
-  wind: ["plymouth-airport", "hurricane-barrier", "buzzards-bay-tower",
-    "fall-river", "newport", "conimicut-light", "providence", "davisville",
-    "quonset-airport", "block-island", "new-haven"],
+  wind: ["otis", "hurricane-barrier", "buzzards-bay-tower", "fall-river", "newport",
+    "conimicut-light", "providence", "davisville", "quonset-airport", "block-island"],
   wave: ["boston-buoy-seas", "cape-cod-bay", "buzzards-bay-entrance", "block-island"],
-  tide: ["boston", "barnstable", "woods-hole", "new-bedford", "nantucket", "fall-river",
-    "newport", "conimicut-light", "providence", "davisville", "new-london", "new-haven"],
-  current: ["canal-railroad-bridge", "woods-hole-strait", "quicks-hole",
-    "hurricane-barrier", "east-chop", "gay-head", "the-race"],
-  vis: ["providence-vis", "fall-river-vis", "ewb-vis", "pym-vis", "fmh-vis",
-    "uuu-vis", "bid-vis", "gon-vis"]
+  vis: ["fmh-vis", "ewb-vis", "oqu-vis", "bid-vis", "fall-river-vis", "sandy-point-vis",
+    "providence-vis"],
+  tide: ["barnstable", "new-bedford", "newport", "providence", "davisville", "new-london",
+    "new-haven"],
+  tideact: ["new-bedford", "providence", "davisville", "new-haven"],
+  current: ["canal-railroad-bridge", "woods-hole-strait", "quicks-hole", "gay-head", "the-race"],
+  currentact: ["canal-west-end"]
 };
-// Actual (sensor) tiles default to the same stations as the predicted tiles, so the
-// tide row looks as it did; no actual current meters are on by default.
-DEFAULT_SELECTION.tideact = DEFAULT_SELECTION.tide.filter(function (k) {
-  return TIDE_ACT_CATALOG.some(function (st) { return st.key === k; });
-});
-DEFAULT_SELECTION.currentact = [];
 var BUILTIN_DEFAULT_SELECTION = JSON.parse(JSON.stringify(DEFAULT_SELECTION));
 // "Save as defaults" in the picker stores the current picks here; they then
 // replace the built-in list above for this browser (what a fresh load and
@@ -3274,7 +3268,7 @@ function pickProp(p, re) {
 // Three layer switches: all seasonal (SMA) areas, only the seasonal areas in effect now,
 // and the voluntary dynamic (DMA / Slow Zone) areas. Every area under a switch that is on
 // is drawn; the list under the switches only names the areas and their dates.
-var whaleAllOn = false, whaleEffOn = false, whaleDmaOn = false, whaleZones = {}, whaleCounts = null;
+var whaleAllOn = false, whaleEffOn = true, whaleDmaOn = true, whaleZones = {}, whaleCounts = null;
 // Per-area picks saved by earlier versions are no longer used.
 try {
   window.localStorage.removeItem("copilot-dashboard-whale-picks-v1");
@@ -3739,6 +3733,7 @@ function init() {
   renderDashboard();
   renderRouteList();
   initChart();
+  applyWhale();   // seasonal areas in effect and dynamic areas start switched on
   renderAis();
   fetchDashboard();
   fetchAis();
