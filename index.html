@@ -729,9 +729,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :root:not([data-theme="light"]) .pred.tide.predicted .line.next{color:#102f4d}
 :root:not([data-theme="light"]) .mbadge.m-live{background:#0f2a1d;color:#8be3b3;border-color:#2fa866}
 :root:not([data-theme="light"]) .mbadge.m-pred{color:#a9c4de;border-color:#5b87b5}
-:root:not([data-theme="light"]) .station.seas.src-model{background:#1f3a30;border-color:#35604d}
 :root:not([data-theme="light"]) .vl-sbuoy{background:#173b2e}
-:root:not([data-theme="light"]) .vl-smodel{background:#1f3a30}
 :root:not([data-theme="light"]) .station.vis{background:#2f3439;border-color:#454c53;color:#d9dee2}
 :root:not([data-theme="light"]) .station.vis.vis-ports{background:#4d555d;border-color:#69737c}
 :root:not([data-theme="light"]) .station.vis.vis-air{background:#23272b;border-color:#363c42}
@@ -782,9 +780,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :root[data-theme="dark"] .pred.tide.predicted .line.next{color:#102f4d}
 :root[data-theme="dark"] .mbadge.m-live{background:#0f2a1d;color:#8be3b3;border-color:#2fa866}
 :root[data-theme="dark"] .mbadge.m-pred{color:#a9c4de;border-color:#5b87b5}
-:root[data-theme="dark"] .station.seas.src-model{background:#1f3a30;border-color:#35604d}
 :root[data-theme="dark"] .vl-sbuoy{background:#173b2e}
-:root[data-theme="dark"] .vl-smodel{background:#1f3a30}
 :root[data-theme="dark"] .station.vis{background:#2f3439;border-color:#454c53;color:#d9dee2}
 :root[data-theme="dark"] .station.vis.vis-ports{background:#4d555d;border-color:#69737c}
 :root[data-theme="dark"] .station.vis.vis-air{background:#23272b;border-color:#363c42}
@@ -825,8 +821,7 @@ section.strip{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 .pred-label .vis-legend{color:#bcd6e8;font-weight:500}
 .pred-label .vis-legend .vl{border-color:rgba(255,255,255,.45)}
 .station.wind.src-ports,.station.wind.src-nws{background:#fdf6cf;border-color:#e6dc9c}
-.station.seas.src-model{background:#cfeadc;border-color:#9fcfb7;border-style:dashed}
-.vl-sbuoy{background:#a9dcc6}.vl-smodel{background:#cfeadc;border-style:dashed}
+.vl-sbuoy{background:#a9dcc6}
 .vl-tports{background:#17457f}.vl-tnoaa{background:#4a86c9}
 .vl-tpred{background:#cfe2f5;border-style:dashed!important}
 .pred.tide.predicted{background:#cfe2f5;
@@ -1282,7 +1277,7 @@ var WAYPOINTS = [{"name": "", "lat": 41.78568218, "lon": -70.46886136}, {"name":
 "use strict";
 /* Copilot Dashboard — standalone single-file version.
    Everything runs in the browser: NOAA CO-OPS (wind/tides/currents),
-   NWS observations (buoy and airport winds), Open-Meteo marine model + NDBC buoy
+   NWS observations (buoy and airport winds), NDBC buoy
    reports when reachable (seas), and Open Waters AIS. No account, no key.
    Station picks save in this browser (localStorage). */
 // Settings saved under the dashboard's old name ("nemp-...") move to the new keys once.
@@ -1858,9 +1853,8 @@ function nwsVis(st) {
 //      carries — sometimes fresher than CoastWatch for the hourly
 //      met buoys, whose wave fields CoastWatch's ingest can lag.
 //   3. The NDBC realtime2 file itself via a public CORS relay.
-// The Open-Meteo marine model at the buoy's position is shown only if
-// every real route fails, and then it is labeled "model"; a real
-// report that arrives late still replaces it. Verified live Dec 15,
+// Only real buoy reports are shown (never a model); if every route
+// fails the card reads "Unavailable", and a late report still fills it. Verified live Dec 15,
 // 2026: CoastWatch returned 44097 at 1730 UTC as 5.6 m / 13 s / 166°
 // (18.4 ft), exactly NDBC's 1230 EST report.
 function buoyStation(st, waveM, periodSec, dirDeg, observedAt) {
@@ -1986,24 +1980,6 @@ function waveStation(st, onUpgrade) {
         }).catch(function () { return null; }));
   }
 
-  function modelFallback() {
-    var out = baseStation(st, "wave");
-    var modelUrl = "https://marine-api.open-meteo.com/v1/marine?latitude=" + st.lat +
-      "&longitude=" + st.lon +
-      "&current=wave_height,wave_direction,wave_period&length_unit=imperial&timezone=GMT";
-    return fetchJson(modelUrl).then(function (json) {
-      var cur = json && json.current;
-      if (!cur || typeof cur.wave_height !== "number") return out;
-      out.ok = true;
-      out.waveFt = cur.wave_height;
-      out.wavePeriodSec = typeof cur.wave_period === "number" ? cur.wave_period : null;
-      out.waveDirDeg = typeof cur.wave_direction === "number" ? cur.wave_direction : null;
-      out.observedAt = cur.time ? cur.time + ":00Z".replace(":00Z", "Z").replace(/T(\d\d:\d\d)Z/, "T$1:00Z") : null;
-      out.sourceTag = "model";
-      return out;
-    }).catch(function () { return out; });
-  }
-
   return new Promise(function (resolve) {
     var best = null;      // freshest real report seen so far
     var shown = null;     // what the card currently shows
@@ -2015,14 +1991,13 @@ function waveStation(st, onUpgrade) {
       shown = value;
       resolve(value);
     }
-    // The model is used only when no live report from the last 6 hours came in. A real
-    // report older than that still beats the model if the model itself can't be had.
+    // Buoy reports only, never the model: show the freshest real report in hand,
+    // or "Unavailable" if no buoy route answered.
     function fallback() {
-      if (best && Date.now() - Date.parse(best.observedAt) <= 6 * 3600000) { finish(best); return; }
-      modelFallback().then(function (m) { finish(m && m.ok ? m : (best || m)); });
+      finish(best || baseStation(st, "wave"));
     }
     // Don't hold the whole dashboard hostage to a hung relay: after
-    // 10 s, show the best real report in hand (or the labeled model),
+    // 10 s, show the best real report in hand (or "Unavailable"),
     // and let a later, fresher real report upgrade the card.
     var timer = setTimeout(fallback, 10000);
     realSources.forEach(function (source) {
@@ -2031,7 +2006,7 @@ function waveStation(st, onUpgrade) {
         if (candidate && (!best || candidate.observedAt > best.observedAt)) {
           best = candidate;
           if (done) {
-            if (shown && (shown.sourceTag === "model" ||
+            if (shown && (!shown.ok ||
                 candidate.observedAt > (shown.observedAt || ""))) {
               shown = candidate;
               if (onUpgrade) onUpgrade(candidate);
@@ -2226,7 +2201,7 @@ function stationCardHtml(s) {
       '</div><div class="obs num">' + etTime(s.observedAt) + ' · <span class="vtag">' +
       (s.source === "ports" ? "PORTS" : esc(s.sid || "")) + '</span></div></div>';
   }
-  return '<div class="station seas' + (s.sourceTag === "model" ? " src-model" : "") +
+  return '<div class="station seas' +
     (s.waveFt != null && s.waveFt > 12 ? " seas-alert-pink"
       : s.waveFt != null && s.waveFt > 6 ? " seas-alert" : "") +
     '"><div class="name" title="' + esc(s.label) + '">' + esc(shortStationLabel(s.label)) + '</div>' +
@@ -2237,12 +2212,10 @@ function stationCardHtml(s) {
     (s.wavePeriodSec != null ? Math.round(s.wavePeriodSec) + "s" : "") +
     (s.waveDirDeg != null ? " " + Math.round(s.waveDirDeg) + "°" : "") +
     '</div><div class="obs num">' + etTime(s.observedAt) + ' · <span class="vtag">' + esc(s.sid || "") +
-    (s.sourceTag === "model" ? " model" : s.sourceTag === "buoy" ? " buoy" : "") +
     '</span></div></div>';
 }
 var WIND_LEGEND = "";
-var SEAS_LEGEND = ' <span class="vis-legend"><span class="vl vl-sbuoy"></span>buoy' +
-  '<span class="vl vl-smodel"></span>model</span>';
+var SEAS_LEGEND = "";
 var PORTS_SHORT = { "Narragansett Bay": "Narr. Bay", "Cape Cod/Buzzards Bay": "Cape Cod/BB",
   "Boston Harbor": "Boston", "New Haven": "New Haven" };
 // Predicted first, then actual, matching the order of the tiles themselves.
@@ -2600,7 +2573,7 @@ function fetchDashboard() {
       }
       dashState.stations = dashState.stations.map(function (x) {
         return x.kind === "wave" && x.key === buoy.key &&
-          (x.sourceTag === "model" || buoy.observedAt > (x.observedAt || ""))
+          (!x.ok || buoy.observedAt > (x.observedAt || ""))
           ? buoy : x;
       });
       renderDashboard();
@@ -2608,7 +2581,7 @@ function fetchDashboard() {
   })).then(function (waves) {
     return waves.map(function (w) {
       var up = waveUpgrades[w.key];
-      return up && (w.sourceTag === "model" ||
+      return up && (!w.ok ||
         up.observedAt > (w.observedAt || "")) ? up : w;
     });
   });
