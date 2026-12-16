@@ -1518,9 +1518,9 @@ var GROUPS = [
   { key: "wave", title: "Seas", hint: "wave height and period · north to south" },
   { key: "vis", title: "Visibility", hint: "nautical miles · NOAA PORTS sensors and airports · east to west" },
   { key: "tide", title: "Tides — predicted", hint: "next high and low, feet MLLW · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
-  { key: "tideact", title: "Tides — actual (PORTS sensor)", hint: "live NOAA PORTS water-level gauges, feet MLLW · shown next to the predicted tile when both are picked" },
+  { key: "tideact", title: "Tides — observed (PORTS sensor)", hint: "live NOAA PORTS water-level gauges, feet MLLW · shown next to the predicted tile when both are picked" },
   { key: "current", title: "Currents — predicted", hint: "slack and max flood/ebb, knots · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
-  { key: "currentact", title: "Currents — actual (PORTS sensor)", hint: "live current meters, knots · only stations with a working NOAA PORTS current meter" }
+  { key: "currentact", title: "Currents — observed (PORTS sensor)", hint: "live current meters, knots · only stations with a working NOAA PORTS current meter" }
 ];
 var COLORS = ["#d32f2f", "#1565c0", "#2e7d32", "#ef6c00", "#6a1b9a", "#00838f",
   "#ad1457", "#4527a0", "#00695c", "#c62828", "#283593", "#558b2f"];
@@ -2217,9 +2217,9 @@ var PORTS_SHORT = { "Narragansett Bay": "Narr. Bay", "Cape Cod/Buzzards Bay": "C
   "Boston Harbor": "Boston", "New Haven": "New Haven" };
 // Predicted first, then actual, matching the order of the tiles themselves.
 var CURRENT_LEGEND = ' <span class="vis-legend"><span class="vl vl-cpred"></span>predicted' +
-  '<span class="vl vl-cact"></span>actual (sensor)</span>';
+  '<span class="vl vl-cact"></span>observed (sensor)</span>';
 var TIDE_LEGEND = ' <span class="vis-legend"><span class="vl vl-tpred"></span>predicted' +
-  '<span class="vl vl-tnoaa"></span>actual (sensor)</span>';
+  '<span class="vl vl-tnoaa"></span>observed (sensor)</span>';
 function visCardHtml(s) {
   var label = shortStationLabel(s.label);
   var srcCls = s.source === "ports" ? "vis-ports" : "vis-air";
@@ -2267,7 +2267,7 @@ function tideCardHtml(t) {
     }
   }
   if (showAct) {
-    var badge = ' <span class="mbadge m-live" title="Real water-level sensor reading">● ACTUAL</span>';
+    var badge = ' <span class="mbadge m-live" title="Observed water-level sensor reading">● OBSERVED</span>';
     if (t.obsFt != null) {
       var r = t.resid;
       html += '<div class="pred tide measured"><div class="name"><span class="nm">' + esc(t.label) + '</span>' + badge + '</div>' +
@@ -2322,7 +2322,7 @@ function currentCardHtml(c) {
     }
   }
   if (showAct) {
-    var badge = ' <span class="mbadge m-live" title="Real current-meter reading">● ACTUAL</span>';
+    var badge = ' <span class="mbadge m-live" title="Observed current-meter reading">● OBSERVED</span>';
     var a = c.act;
     if (a) {
       var aCls = a.phase === "slack" ? "" : currentSpeedClass(a.kt);
