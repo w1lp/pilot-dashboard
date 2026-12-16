@@ -1140,6 +1140,8 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .row .nm{flex:1;line-height:1.3}
 .row .ct{color:var(--dim);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .routes-map{flex:1;min-height:0;position:relative}
+.routes-main.aside-collapsed .routes-aside{display:none}
+.side-toggle a{font-size:17px;font-weight:700;line-height:30px}
 #map{width:100%;height:100%;background:#cfe0ea}
 @media (max-width:760px){
   .routes-main{flex-direction:column;height:auto;min-height:0}
@@ -2918,6 +2920,28 @@ function setChartStatus(msg) {
 }
 function initChart() {
   map = L.map($("map"), { zoomControl: true });
+  // Sidebar toggle under the zoom buttons: hides the sidebar so the chart takes the
+  // full width (or, on a phone, so the page ends at the chart). Remembered per browser.
+  var SideToggle = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd: function () {
+      var bar = L.DomUtil.create("div", "leaflet-bar side-toggle");
+      var a = L.DomUtil.create("a", "", bar);
+      a.href = "#";
+      a.setAttribute("role", "button");
+      a.id = "side-toggle";
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(a, "click", function (e) {
+        L.DomEvent.preventDefault(e);
+        setSidebarCollapsed(!document.querySelector(".routes-main").classList.contains("aside-collapsed"));
+      });
+      return bar;
+    }
+  });
+  new SideToggle().addTo(map);
+  var collapsed = false;
+  try { collapsed = window.localStorage.getItem("copilot-dashboard-sidebar-collapsed") === "1"; } catch (e) { collapsed = false; }
+  setSidebarCollapsed(collapsed, true);
   var trafficPane = map.createPane("trafficPane");
   trafficPane.style.zIndex = "350";
   trafficPane.style.pointerEvents = "none";
@@ -4018,6 +4042,23 @@ function saveCopy() {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 1000);
+}
+
+// ------------------------------------------------------------ collapsible sidebar
+function setSidebarCollapsed(on, quiet) {
+  var main = document.querySelector(".routes-main");
+  main.classList.toggle("aside-collapsed", !!on);
+  var a = $("side-toggle");
+  if (a) {
+    a.textContent = on ? "☰" : "⟨";
+    a.title = on ? "Show sidebar" : "Hide sidebar";
+    a.setAttribute("aria-label", a.title);
+    a.setAttribute("aria-expanded", on ? "false" : "true");
+  }
+  if (!quiet) {
+    try { window.localStorage.setItem("copilot-dashboard-sidebar-collapsed", on ? "1" : "0"); } catch (e) { /* not saved */ }
+  }
+  if (map) setTimeout(function () { map.invalidateSize(); }, 0);
 }
 
 // ------------------------------------------------------------ sidebar defaults
