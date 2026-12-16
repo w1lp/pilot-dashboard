@@ -1146,6 +1146,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 @media (max-width:760px){
   .routes-main{flex-direction:column;height:auto;min-height:0}
   .routes-map{flex:none;height:38dvh;order:-1}
+  .routes-main.aside-collapsed .routes-map{height:78dvh}   /* sidebar hidden: chart gets the room */
   .routes-aside{width:auto;max-width:none;flex:none;height:62dvh;border-right:none;border-top:1px solid var(--border)}
 }
 
