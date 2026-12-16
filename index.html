@@ -1029,15 +1029,16 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
   .pred .big{font-size:18px}
   .pred.tide{padding:3px 7px}
   .pred.tide .big{font-size:15px}
-  /* Currents stay in one row even here, so type and padding step
-     down to keep the squeezed boxes readable. */
-  .pred-grid.currents{gap:4px}
-  .pred.current{padding:3px 5px}
-  .pred.current .name{font-size:10px;white-space:normal;overflow:visible}
+  /* On a phone the one-row layout leaves each current box too narrow to read,
+     so currents wrap two to a line like the tides. */
+  .pred-grid.currents{grid-auto-flow:row;grid-auto-columns:auto;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pred.current{padding:3px 7px}
+  .pred.current .name{font-size:11px}
   .pred.current .big{font-size:15px}
-  .pred.current .unit,.pred.current .trend{font-size:9.5px}
-  .pred.current .line{font-size:9.5px;line-height:1.15}
-  .pred.current .obs{font-size:8px}
+  .pred.current .unit,.pred.current .trend{font-size:10.5px}
+  .pred.current .line{font-size:10.5px;line-height:1.2}
+  .pred.current .obs{font-size:9.5px}
   .pred.current.unavailable .big{font-size:11.5px}
 }
 .pred-panel .empty-note,.empty-note{margin:4px 0 2px;font-size:14px;color:#bcd6e8}
