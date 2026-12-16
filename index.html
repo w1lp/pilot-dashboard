@@ -1068,7 +1068,8 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 /* Routes + chart */
 .routes-main{display:flex;height:74dvh;min-height:500px}
 .routes-aside{width:340px;max-width:42vw;background:var(--surface);border-right:1px solid var(--border);
-  display:flex;flex-direction:column;min-height:0}
+  display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.routes-aside>*{flex:none}
 .aside-tools{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
 .aside-meta{font-size:13px;color:var(--dim)}
 .chart-status{font-size:12.5px;color:var(--accent);line-height:1.4}
@@ -1108,6 +1109,12 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .wl-sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);vertical-align:-2px;margin-right:4px}
 .wl-sma{background:#e8727b}.wl-dma{background:#f3dc57}.wl-both{background:#e9a53f}
 .whale-sub{font-size:12px;font-weight:700;color:var(--dim);margin:8px 0 0}
+.whale-details>summary{cursor:pointer;font-size:13px;font-weight:700;padding:6px 2px;min-height:34px;
+  display:flex;align-items:center;gap:6px;list-style:none;-webkit-user-select:none;user-select:none}
+.whale-details>summary::-webkit-details-marker{display:none}
+.whale-details>summary::before{content:"\25B8";display:inline-block;transition:transform .15s}
+.whale-details[open]>summary::before{transform:rotate(90deg)}
+.whale-details>summary small{font-weight:400;color:var(--dim)}
 .whale-empty{font-size:13px;color:var(--dim);padding:4px 2px}
 .whale-row{font-size:13px;padding:4px 2px;line-height:1.3}
 .whale-row small{display:block;color:var(--dim);font-size:11.5px}
@@ -1117,7 +1124,14 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
 .legend-item{margin-right:8px;white-space:nowrap}
 .sel-route{font-size:14px;font-weight:600}
-.route-list{overflow-y:auto;flex:1;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.route-list{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.route-details>summary{position:sticky;top:0;z-index:1;background:var(--surface);cursor:pointer;
+  font-size:14px;font-weight:700;padding:10px 12px;min-height:44px;display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid var(--border);list-style:none;-webkit-user-select:none;user-select:none}
+.route-details>summary::-webkit-details-marker{display:none}
+.route-details>summary::before{content:"\25B8";display:inline-block;transition:transform .15s}
+.route-details[open]>summary::before{transform:rotate(90deg)}
+.route-details>summary small{font-weight:400;color:var(--dim)}
 .row{display:flex;width:100%;text-align:left;align-items:center;gap:9px;padding:11px 12px;min-height:48px;
   cursor:pointer;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font-size:14.5px}
 .row.sel{background:var(--sel);font-weight:600}
@@ -2878,10 +2892,14 @@ function initChart() {
   radarPane.style.pointerEvents = "none";
 
   var NOAA = "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/";
+  // DisplayLightSectors 1 turns off the light sector arcs and range circles drawn around
+  // lights, which cover a lot of the chart; the light symbols themselves stay.
+  var CHART_DISPLAY = JSON.stringify({ ECDISParameters: { version: "10.9.1",
+    DynamicParameters: { Parameter: [{ name: "DisplayLightSectors", value: 1 }] } } });
   function wms(svc, attr) {
     return L.tileLayer.wms(NOAA + svc + "/MapServer/exts/MaritimeChartService/WMSServer", {
       layers: "1,2,3,4,5,6,7,11", format: "image/png", transparent: true,
-      attribution: attr, maxZoom: 18
+      display_params: CHART_DISPLAY, attribution: attr, maxZoom: 18
     });
   }
   function oceanBase() {
@@ -3115,6 +3133,13 @@ function renderAis() {
 }
 
 // ------------------------------------------------------------ routes UI
+// The route list folds away under a "Route list" line, like the whale area list. It
+// starts closed and remembers open / closed in this browser; it always opens while
+// a search is typed, so the matches can be seen.
+var ROUTE_LIST_KEY = "copilot-dashboard-route-list-open";
+var routeListOpen = (function () {
+  try { return window.localStorage.getItem(ROUTE_LIST_KEY) === "1"; } catch (e) { return false; }
+})();
 function renderRouteList() {
   var list = $("route-list");
   var html = "";
@@ -3133,6 +3158,9 @@ function renderRouteList() {
     html = '<p style="padding:14px;color:var(--dim);font-size:14px">No routes match “' +
       esc($("search").value) + '”.</p>';
   }
+  var label = searchQuery ? count + " of " + ROUTES.length + " routes" : ROUTES.length + " routes";
+  html = '<details class="route-details" id="route-details"' + (routeListOpen || searchQuery ? " open" : "") +
+    "><summary>Route list <small>(" + label + ")</small></summary>" + html + "</details>";
   list.innerHTML = html;
   list.querySelectorAll("[data-route]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -3417,10 +3445,16 @@ function whaleNoteHtml() {
     esc(parts.join(" ")) + " 10 kn or less; mandatory for vessels 65 ft and up in seasonal areas. " +
     "Approximate boundaries, not the official record — check NOAA Fisheries before you rely on them.";
 }
+// The area list folds away under an "Area list" line. It starts closed; open or
+// closed is then remembered in this browser.
+var WHALE_LIST_KEY = "copilot-dashboard-whale-list-open";
+var whaleListOpen = (function () {
+  try { return window.localStorage.getItem(WHALE_LIST_KEY) === "1"; } catch (e) { return false; }
+})();
 function renderWhaleList() {
   var host = $("whale-list");
   if (!whaleLoaded) { host.style.display = "none"; return; }
-  var html = "";
+  var html = "", count = 0;
   [["sma", whaleAllOn || whaleEffOn, "Seasonal areas (mandatory)"], ["dma", whaleDmaOn, "Dynamic areas (voluntary)"]]
     .forEach(function (t) {
       if (!t[1]) return;
@@ -3433,12 +3467,18 @@ function renderWhaleList() {
       if (!ids.length) html += '<div class="whale-empty">None listed right now.</div>';
       ids.forEach(function (id) {
         var z = whaleZones[id];
+        count++;
         html += '<div class="whale-row">' + esc(z.name) +
           (t[0] === "sma" ? "<small>" + (z.when ? esc(z.when) + " · " : "") +
             (z.activeNow ? "in effect now" : "off-season") + "</small>"
             : (z.when ? "<small>" + esc(z.when) + "</small>" : "")) + "</div>";
       });
     });
+  if (html) {
+    html = '<details class="whale-details" id="whale-details"' + (whaleListOpen ? " open" : "") +
+      "><summary>Area list <small>(" + count + " area" + (count === 1 ? "" : "s") + ")</small></summary>" +
+      html + "</details>";
+  }
   host.innerHTML = html;
   host.style.display = html ? "" : "none";
 }
@@ -3723,6 +3763,12 @@ function init() {
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closePicker();
   });
+  $("route-list").addEventListener("toggle", function (e) {
+    if (!e.target || e.target.id !== "route-details") return;
+    if (searchQuery) return;   // a search opens the list on its own; only plain taps are remembered
+    routeListOpen = e.target.open;
+    try { window.localStorage.setItem(ROUTE_LIST_KEY, routeListOpen ? "1" : "0"); } catch (err) { /* not saved */ }
+  }, true);
   $("search").addEventListener("input", function () {
     searchQuery = this.value.trim().toLowerCase();
     renderRouteList();
@@ -3747,6 +3793,11 @@ function init() {
   $("whale-eff").addEventListener("change", function () { whaleEffOn = this.checked; applyWhale(); });
   $("whale-dma").addEventListener("change", function () { whaleDmaOn = this.checked; applyWhale(); });
   $("whale-buoy").addEventListener("change", function () { buoyOn = this.checked; applyBuoys(); });
+  $("whale-list").addEventListener("toggle", function (e) {
+    if (!e.target || e.target.id !== "whale-details") return;
+    whaleListOpen = e.target.open;
+    try { window.localStorage.setItem(WHALE_LIST_KEY, whaleListOpen ? "1" : "0"); } catch (err) { /* not saved */ }
+  }, true);
   $("radar").addEventListener("change", function () {
     radarOn = this.checked; applyRadar();
   });
