@@ -1069,6 +1069,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 #search{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:16px;
   background:var(--bg);color:var(--text)}
 .tool-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sidebar-def-note{font-size:12px;color:var(--dim);margin-top:6px;min-height:1em}
 .tool-btn{padding:9px 14px;min-height:40px;border:1px solid var(--border);border-radius:8px;
   background:var(--bg);color:var(--text);font-size:14px;cursor:pointer}
 .tool-check{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:8px 2px;cursor:pointer;min-height:40px}
@@ -1242,6 +1243,14 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
             </select>
             <label class="tool-check"><input type="checkbox" id="traffic"> Road traffic</label>
           </div>
+        </div>
+        <div class="tool-group">
+          <div class="tool-title">Sidebar defaults</div>
+          <div class="tool-grid">
+            <button type="button" class="tool-btn" id="sidebar-save">Save as default</button>
+            <button type="button" class="tool-btn" id="sidebar-reset">Reset</button>
+          </div>
+          <div class="sidebar-def-note" id="sidebar-def-note" role="status"></div>
         </div>
         <div class="info-box" id="ais-status" role="status"></div>
         <div class="info-box" id="traffic-note" style="display:none">
@@ -4011,6 +4020,53 @@ function saveCopy() {
   }, 1000);
 }
 
+// ------------------------------------------------------------ sidebar defaults
+// "Save as default" stores every sidebar switch, the forecast hour and the AIS filter
+// in this browser; they are applied each time the page opens. "Reset" forgets them, so
+// the next load uses the built-in setup. Each control is changed through its own
+// change handler, so it behaves exactly as if it had been clicked.
+var SIDEBAR_DEFAULTS_KEY = "copilot-dashboard-sidebar-defaults-v1";
+var SIDEBAR_CONTROLS = ["show-routes", "show-wpt", "show-names", "radar", "ov-time", "ov-wind",
+  "ov-seas", "ov-vis", "buoywx-noaa", "buoywx-nera", "whale-all", "whale-eff", "whale-dma",
+  "whale-buoy", "ais-on", "ais-filter", "traffic"];
+function sidebarSnapshot() {
+  var o = {};
+  SIDEBAR_CONTROLS.forEach(function (id) {
+    var el = $(id);
+    if (el) o[id] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  return o;
+}
+function applySidebarDefaults() {
+  var saved = null;
+  try { saved = JSON.parse(window.localStorage.getItem(SIDEBAR_DEFAULTS_KEY) || "null"); } catch (e) { saved = null; }
+  if (!saved || typeof saved !== "object") return false;
+  SIDEBAR_CONTROLS.forEach(function (id) {
+    var el = $(id);
+    if (!el || !(id in saved)) return;
+    if (el.type === "checkbox") {
+      if (el.checked === !!saved[id]) return;
+      el.checked = !!saved[id];
+    } else {
+      if (el.value === String(saved[id])) return;
+      el.value = String(saved[id]);
+      if (el.value !== String(saved[id])) return;   // option no longer offered
+    }
+    el.dispatchEvent(new Event("change"));
+  });
+  return true;
+}
+function sidebarDefNote(text) {
+  var n = $("sidebar-def-note");
+  n.textContent = text;
+  clearTimeout(sidebarDefNote.t);
+  sidebarDefNote.t = setTimeout(function () { n.textContent = sidebarDefStatus(); }, 4000);
+}
+function sidebarDefStatus() {
+  try { return window.localStorage.getItem(SIDEBAR_DEFAULTS_KEY) ? "Using your saved sidebar defaults in this browser." : ""; }
+  catch (e) { return ""; }
+}
+
 // ------------------------------------------------------------ wiring
 function init() {
   $("route-meta").textContent = ROUTES.length + " routes · " + WAYPOINTS.length +
@@ -4113,6 +4169,18 @@ function init() {
     aisState.filter = this.value;
     renderAis();
   });
+  $("sidebar-save").addEventListener("click", function () {
+    try {
+      window.localStorage.setItem(SIDEBAR_DEFAULTS_KEY, JSON.stringify(sidebarSnapshot()));
+      sidebarDefNote("Saved. The sidebar will open like this in this browser.");
+    } catch (e) { sidebarDefNote("Could not save: this browser is blocking storage."); }
+  });
+  $("sidebar-reset").addEventListener("click", function () {
+    try { window.localStorage.removeItem(SIDEBAR_DEFAULTS_KEY); } catch (e) { /* nothing saved */ }
+    sidebarDefNote("Cleared. The built-in sidebar setup will be used next time the page opens.");
+  });
+  applySidebarDefaults();   // last, once every switch's handler is in place
+  $("sidebar-def-note").textContent = sidebarDefStatus();
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init);
