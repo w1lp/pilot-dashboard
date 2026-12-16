@@ -2196,6 +2196,9 @@ function visCardHtml(s) {
 }
 function tideCardHtml(t) {
   var showPred = t.showPred !== false, showAct = !!t.showAct;
+  // Predicted tiles come from NOAA's standard tide predictions for the station, so they carry
+  // just the station number; only the actual (sensor) tile is marked as a PORTS reading.
+  var predTag = '<span class="obs num vtag" title="NOAA tide predictions"> · NOAA ' + esc(t.sid || "") + "</span>";
   var tag = '<span class="obs num vtag"' + (t.ports ? ' title="NOAA PORTS: ' + esc(t.ports) + '"' : "") + '> · ' +
     (t.ports ? "PORTS " + esc(PORTS_SHORT[t.ports] || t.ports) + " · " : "") + esc(t.sid || "") + "</span>";
   var html = "";
@@ -2219,7 +2222,7 @@ function tideCardHtml(t) {
         html += '<div class="line num pr' + (i === 0 ? " next" : "") + '">' + e.kind + " " +
           etDayLabel(e.at) + etTime(e.at) + " · " + e.ft.toFixed(1) + "</div>";
       });
-      html += tag + "</div>";
+      html += predTag + "</div>";
     }
   }
   if (showAct) {
@@ -2624,7 +2627,7 @@ function openPicker() {
       '<div class="picker-grid">';
     stationOrder(g.key, CATALOGS[g.key]).forEach(function (item) {
       html += '<label class="picker-row"><input type="checkbox" data-group="' + g.key +
-        '" data-key="' + item.key + '"><span>' + esc(item.label) + (item.ports ? " · PORTS" : "") + "</span></label>";
+        '" data-key="' + item.key + '"><span>' + esc(item.label) + (item.ports && g.key !== "tide" ? " · PORTS" : "") + "</span></label>";
     });
     html += "</div></fieldset>";
   });
