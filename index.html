@@ -2420,8 +2420,38 @@ function cycleTheme() {
   });
 }
 applyTheme(getTheme());
+// Full screen: offered only where the browser allows a page to go full screen
+// (computers, iPad). iPhone Safari does not; there the dashboard runs without the
+// browser bars when opened from its Home Screen icon.
+function fsAvailable() {
+  return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+}
+function fsActive() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function fsLabel() { return fsActive() ? "✕ Exit full screen" : "⛶ Full screen"; }
+function toggleFullscreen() {
+  var d = document, el = d.documentElement;
+  if (fsActive()) {
+    (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  } else {
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      var r = req.call(el);
+      if (r && r.catch) r.catch(function () { /* refused by the browser */ });
+    }
+  }
+}
+["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
+  document.addEventListener(ev, function () {
+    document.querySelectorAll('[data-action="fullscreen"]').forEach(function (b) { b.textContent = fsLabel(); });
+    if (map) setTimeout(function () { map.invalidateSize(); }, 100);
+  });
+});
 function stripButtonsHtml() {
   return '<div class="head-btns">' +
+    (fsAvailable() ? '<button type="button" class="head-btn" data-action="fullscreen" title="Show the dashboard full screen">' +
+      fsLabel() + "</button>" : "") +
     '<button type="button" class="head-btn" data-action="theme" title="Switch between automatic, dark and light">' +
       themeLabel(getTheme()) + "</button>" +
     '<button type="button" class="head-btn" data-action="picker">⚙ Choose stations</button>' +
@@ -4133,6 +4163,7 @@ function init() {
     var action = e.target && e.target.dataset && e.target.dataset.action;
     if (action === "theme") cycleTheme();
     else if (action === "refresh") fetchDashboard();
+    else if (action === "fullscreen") toggleFullscreen();
     else if (action === "picker") openPicker();
     else if (action === "save") saveCopy();
     else if (action === "row-toggle") {
