@@ -1189,12 +1189,15 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
         <input type="search" id="search" placeholder="Search routes…" aria-label="Search routes">
         <div class="route-list" id="route-list"></div>
         <div class="tool-group">
-          <div class="tool-title">Routes</div>
+          <div class="tool-title">AIS and traffic</div>
           <div class="tool-grid">
-            <label class="tool-check strong"><input type="checkbox" id="show-routes" checked=""> Show routes</label>
-            <label class="tool-check"><input type="checkbox" id="show-wpt"> Waypoints</label>
-            <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
-            <button type="button" class="tool-btn" id="show-all">Zoom to all</button>
+            <label class="tool-check strong"><input type="checkbox" id="ais-on" checked=""> AIS vessels</label>
+            <select id="ais-filter" aria-label="AIS vessel filter">
+              <option value="all">All vessels</option>
+              <option value="commercial">Commercial only</option>
+              <option value="moving">Moving only</option>
+            </select>
+            <label class="tool-check"><input type="checkbox" id="traffic"> Road traffic</label>
           </div>
         </div>
         <div class="tool-group">
@@ -1218,6 +1221,15 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
           </div>
         </div>
         <div class="tool-group">
+          <div class="tool-title">Routes</div>
+          <div class="tool-grid">
+            <label class="tool-check strong"><input type="checkbox" id="show-routes" checked=""> Show routes</label>
+            <label class="tool-check"><input type="checkbox" id="show-wpt"> Waypoints</label>
+            <label class="tool-check"><input type="checkbox" id="show-names"> Waypoint names</label>
+            <button type="button" class="tool-btn" id="show-all">Zoom to all</button>
+          </div>
+        </div>
+        <div class="tool-group">
           <div class="tool-title">Buoys</div>
           <div class="tool-grid">
             <label class="tool-check"><input type="checkbox" id="buoywx-noaa"> NOAA buoys (live)</label>
@@ -1234,18 +1246,6 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
             <label class="tool-check"><input type="checkbox" id="whale-buoy"> Acoustic listening buoys (live)</label>
           </div>
           <div class="whale-list" id="whale-list" style="display:none"></div>
-        </div>
-        <div class="tool-group">
-          <div class="tool-title">AIS and traffic</div>
-          <div class="tool-grid">
-            <label class="tool-check strong"><input type="checkbox" id="ais-on" checked=""> AIS vessels</label>
-            <select id="ais-filter" aria-label="AIS vessel filter">
-              <option value="all">All vessels</option>
-              <option value="commercial">Commercial only</option>
-              <option value="moving">Moving only</option>
-            </select>
-            <label class="tool-check"><input type="checkbox" id="traffic"> Road traffic</label>
-          </div>
         </div>
         <div class="tool-group">
           <div class="tool-title">Sidebar defaults</div>
