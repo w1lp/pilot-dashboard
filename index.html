@@ -1065,6 +1065,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .routes-aside>*{flex:none}
 .aside-tools{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
 .aside-meta{font-size:13px;color:var(--dim)}
+.tool-group .aside-meta{font-size:12px;margin:2px 0 6px}
 .chart-status{font-size:12.5px;color:var(--accent);line-height:1.4}
 #search{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:16px;
   background:var(--bg);color:var(--text)}
@@ -1186,7 +1187,6 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
   <main class="routes-main">
     <aside class="routes-aside">
       <div class="aside-tools">
-        <div class="aside-meta" id="route-meta">124 routes · 212 waypoints · SEAiq export, Dec 12, 2026</div>
         <div class="chart-status" id="chart-status" role="status" style="display: none;"></div>
         <div class="tool-group">
           <div class="tool-title">AIS and traffic</div>
@@ -1222,6 +1222,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
         </div>
         <div class="tool-group">
           <div class="tool-title">Routes</div>
+          <div class="aside-meta" id="route-meta">124 routes · 212 waypoints · SEAiq export, Dec 12, 2026</div>
           <div class="tool-grid">
             <label class="tool-check strong"><input type="checkbox" id="show-routes" checked=""> Show routes</label>
             <label class="tool-check"><input type="checkbox" id="show-wpt"> Waypoints</label>
