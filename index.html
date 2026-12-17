@@ -2383,6 +2383,19 @@ var dashFetchSeq = 0;
    line (with its Show button) stays so the row can come back.
    In-memory only, like the map toggles — a reload starts expanded. */
 var rowOpen = { strip: true, vis: true, tide: true, current: true };
+// Show / Hide on each row is remembered in this browser.
+var ROW_OPEN_KEY = "copilot-dashboard-rows-open";
+(function () {
+  try {
+    var saved = JSON.parse(window.localStorage.getItem(ROW_OPEN_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      Object.keys(rowOpen).forEach(function (k) { if (typeof saved[k] === "boolean") rowOpen[k] = saved[k]; });
+    }
+  } catch (e) { /* keep all rows shown */ }
+})();
+function saveRowOpen() {
+  try { window.localStorage.setItem(ROW_OPEN_KEY, JSON.stringify(rowOpen)); } catch (e) { /* not saved */ }
+}
 var ROW_NAMES = { strip: "Wind and Seas", vis: "Visibility", tide: "Tide", current: "Current" };
 function rowToggleHtml(row, cls) {
   return '<button type="button" class="' + cls + '" data-action="row-toggle" data-row="' + row +
@@ -4170,6 +4183,7 @@ function init() {
       var row = e.target.dataset.row;
       if (row in rowOpen) {
         rowOpen[row] = !rowOpen[row];
+        saveRowOpen();
         renderDashboard();
       }
     }
