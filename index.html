@@ -1400,7 +1400,10 @@ var TIDE_CATALOG = [
   { key: "bridgeport", label: "Bridgeport", id: "8467150", lon: -73.18397, tier: 3 },
   // Southwest Florida (tier 4, picker-only, predictions only)
   { key: "cape-coral-bridge", label: "Cape Coral Bridge, FL", id: "8725451", lon: -81.9333, tier: 4 },
-  { key: "matlacha-pass", label: "Matlacha Pass, FL", id: "8725506", lon: -82.0683, tier: 4 }
+  { key: "matlacha-pass", label: "Matlacha Pass, FL", id: "8725506", lon: -82.0683, tier: 4 },
+  // Fort Myers, Caloosahatchee River (NOAA 8725520): live NOAA water-level gauge
+  // (not PORTS), so live: true puts it in the observed water-levels picker too.
+  { key: "fort-myers", label: "Fort Myers, FL", id: "8725520", lon: -81.8711, tier: 4, live: true }
 ];
 var CURRENT_CATALOG = [
   { key: "canal-west-end", label: "Cape Cod Canal — West End", id: "ca0101", lon: -70.6249, tier: 1,
@@ -1468,7 +1471,8 @@ var CURRENT_ACT_CATALOG = [
     ports: "New London PORTS", floodDir: 310 }
 ];
 // Actual (sensor) tide tiles are offered only for NOAA PORTS water-level stations.
-var TIDE_ACT_CATALOG = TIDE_CATALOG.filter(function (st) { return !!st.ports; });
+// Observed-water-level picker: PORTS gauges plus any other live NOAA gauge flagged live: true.
+var TIDE_ACT_CATALOG = TIDE_CATALOG.filter(function (st) { return !!st.ports || !!st.live; });
 var CATALOGS = { wind: WIND_CATALOG, wave: WAVE_CATALOG, tide: TIDE_CATALOG, current: CURRENT_CATALOG, vis: VIS_CATALOG,
   tideact: TIDE_ACT_CATALOG, currentact: CURRENT_ACT_CATALOG };
 // Box order: winds run straight east to west; seas buoys run north
@@ -1548,7 +1552,7 @@ var GROUPS = [
   { key: "wave", title: "Seas", hint: "wave height and period · north to south" },
   { key: "vis", title: "Visibility", hint: "nautical miles · NOAA PORTS sensors and airports · east to west" },
   { key: "tide", title: "Tides — predicted", hint: "next high and low, feet MLLW · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
-  { key: "tideact", title: "Tides — observed (PORTS sensor)", hint: "live NOAA PORTS water-level gauges, feet MLLW · shown next to the predicted tile when both are picked" },
+  { key: "tideact", title: "Tides — observed (PORTS sensor)", hint: "live NOAA water-level gauges (PORTS and others), feet MLLW · shown next to the predicted tile when both are picked" },
   { key: "current", title: "Currents — predicted", hint: "slack and max flood/ebb, knots · Canal/Buzzards Bay, then Vineyard/Nantucket Sounds, then east to west" },
   { key: "currentact", title: "Currents — observed (PORTS sensor)", hint: "live current meters, knots · only stations with a working NOAA PORTS current meter" }
 ];
