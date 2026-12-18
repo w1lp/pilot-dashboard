@@ -1148,7 +1148,17 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .lock-toggle a{font-size:15px;line-height:30px}
 .lock-toggle.on a{background:var(--accent);color:#fff}
 /* Locked map: no zoom buttons, and touch scrolls the page instead of the chart */
-#map.map-locked .leaflet-control-zoom{display:none}
+#map.map-locked .leaflet-control-zoom,#map.map-locked .pan-pad{display:none}
+/* Pan arrows sit to the right of the +/- zoom buttons */
+.leaflet-top.leaflet-left .pan-pad{clear:none;display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px)}
+.leaflet-bar.pan-pad a{width:30px;height:30px;line-height:30px;font-size:14px;border-bottom:none;border-radius:0}
+.leaflet-bar.pan-pad a.pan-gap{pointer-events:none;background:transparent}
+.leaflet-bar.pan-pad{background:transparent;box-shadow:none;border:none}
+.leaflet-bar.pan-pad a:not(.pan-gap){background:var(--surface,#fff);border:1px solid rgba(0,0,0,.2)}
+.leaflet-bar.pan-pad a.pan-n{border-radius:4px 4px 0 0}
+.leaflet-bar.pan-pad a.pan-s{border-radius:0 0 4px 4px}
+.leaflet-bar.pan-pad a.pan-w{border-radius:4px 0 0 4px}
+.leaflet-bar.pan-pad a.pan-e{border-radius:0 4px 4px 0}
 #map.map-locked{cursor:default}
 #map{width:100%;height:100%;background:#cfe0ea}
 @media (max-width:760px){
@@ -3050,6 +3060,42 @@ function initChart() {
       return lockBar;
     }
   });
+  // Pan arrows, floated to the right of the +/- zoom buttons. Each tap moves the
+  // chart a third of its width or height. Hidden while the map is locked.
+  var PanPad = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd: function () {
+      var pad = L.DomUtil.create("div", "leaflet-bar pan-pad");
+      var cells = [
+        ["", ""], ["n", "\u25B2", "Pan north"], ["", ""],
+        ["w", "\u25C0", "Pan west"], ["", ""], ["e", "\u25B6", "Pan east"],
+        ["", ""], ["s", "\u25BC", "Pan south"], ["", ""]
+      ];
+      cells.forEach(function (c) {
+        var a = L.DomUtil.create("a", c[0] ? "pan-" + c[0] : "pan-gap", pad);
+        if (!c[0]) { a.setAttribute("aria-hidden", "true"); return; }
+        a.href = "#";
+        a.setAttribute("role", "button");
+        a.title = c[2];
+        a.setAttribute("aria-label", c[2]);
+        a.textContent = c[1];
+        L.DomEvent.on(a, "click", function (e) {
+          L.DomEvent.preventDefault(e);
+          var sz = map.getSize(), dx = Math.round(sz.x / 3), dy = Math.round(sz.y / 3);
+          var off = { n: [0, -dy], s: [0, dy], w: [-dx, 0], e: [dx, 0] }[c[0]];
+          map.panBy(off);
+        });
+      });
+      L.DomEvent.disableClickPropagation(pad);
+      L.DomEvent.disableScrollPropagation(pad);
+      return pad;
+    }
+  });
+  var panPad = new PanPad().addTo(map);
+  if (map.zoomControl) {
+    var zc = map.zoomControl.getContainer();
+    zc.parentNode.insertBefore(panPad.getContainer(), zc.nextSibling);
+  }
   new LockToggle().addTo(map);
   var locked = false;
   try { locked = window.localStorage.getItem(LOCK_KEY) === "1"; } catch (e) { locked = false; }
