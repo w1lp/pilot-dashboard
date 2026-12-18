@@ -3000,7 +3000,7 @@ function setChartStatus(msg) {
   el.style.display = msg ? "" : "none";
 }
 function initChart() {
-  map = L.map($("map"), { zoomControl: true });
+  map = L.map($("map"), { zoomControl: true, scrollWheelZoom: false });  // mouse wheel scrolls the page, never zooms the chart
   // Sidebar toggle under the zoom buttons: hides the sidebar so the chart takes the
   // full width (or, on a phone, so the page ends at the chart). Remembered per browser.
   var SideToggle = L.Control.extend({
@@ -3022,10 +3022,10 @@ function initChart() {
   new SideToggle().addTo(map);
   // Lock toggle: freezes the chart so drags, pinches, wheel/trackpad scrolls,
   // double-taps and arrow keys no longer pan or zoom it (on a phone, a swipe
-  // over the chart then scrolls the page). Buttons and layers still work.
+  // over the chart then scrolls the page). Layers still work.
   // Remembered per browser.
   var LOCK_KEY = "copilot-dashboard-map-locked";
-  var MAP_HANDLERS = ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom", "boxZoom", "keyboard"];
+  var MAP_HANDLERS = ["dragging", "touchZoom", "doubleClickZoom", "boxZoom", "keyboard"];  // scroll-wheel zoom stays off either way
   var lockBar, lockBtn;
   function setMapLocked(on, quiet) {
     MAP_HANDLERS.forEach(function (h) {
