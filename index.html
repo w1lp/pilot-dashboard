@@ -1145,6 +1145,11 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 .routes-map{flex:1;min-height:0;position:relative}
 .routes-main.aside-collapsed .routes-aside{display:none}
 .side-toggle a{font-size:17px;font-weight:700;line-height:30px}
+.lock-toggle a{font-size:15px;line-height:30px}
+.lock-toggle.on a{background:var(--accent);color:#fff}
+/* Locked map: no zoom buttons, and touch scrolls the page instead of the chart */
+#map.map-locked .leaflet-control-zoom{display:none}
+#map.map-locked{cursor:default}
 #map{width:100%;height:100%;background:#cfe0ea}
 @media (max-width:760px){
   .routes-main{flex-direction:column;height:auto;min-height:0}
@@ -3005,6 +3010,50 @@ function initChart() {
     }
   });
   new SideToggle().addTo(map);
+  // Lock toggle: freezes the chart so drags, pinches, wheel/trackpad scrolls,
+  // double-taps and arrow keys no longer pan or zoom it (on a phone, a swipe
+  // over the chart then scrolls the page). Buttons and layers still work.
+  // Remembered per browser.
+  var LOCK_KEY = "copilot-dashboard-map-locked";
+  var MAP_HANDLERS = ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom", "boxZoom", "keyboard"];
+  var lockBar, lockBtn;
+  function setMapLocked(on, quiet) {
+    MAP_HANDLERS.forEach(function (h) {
+      if (map[h]) { if (on) map[h].disable(); else map[h].enable(); }
+    });
+    if (map.tap) { if (on) map.tap.disable(); else map.tap.enable(); }
+    map.getContainer().classList.toggle("map-locked", on);
+    if (lockBar) lockBar.classList.toggle("on", on);
+    if (lockBtn) {
+      lockBtn.textContent = on ? "\uD83D\uDD12" : "\uD83D\uDD13";
+      lockBtn.title = on ? "Map locked — tap to allow pan and zoom" : "Lock the map (no pan or zoom)";
+      lockBtn.setAttribute("aria-label", lockBtn.title);
+      lockBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    if (!quiet) {
+      try { window.localStorage.setItem(LOCK_KEY, on ? "1" : "0"); } catch (e) { /* not saved */ }
+    }
+  }
+  var LockToggle = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd: function () {
+      lockBar = L.DomUtil.create("div", "leaflet-bar lock-toggle");
+      lockBtn = L.DomUtil.create("a", "", lockBar);
+      lockBtn.href = "#";
+      lockBtn.setAttribute("role", "button");
+      lockBtn.id = "map-lock";
+      L.DomEvent.disableClickPropagation(lockBar);
+      L.DomEvent.on(lockBtn, "click", function (e) {
+        L.DomEvent.preventDefault(e);
+        setMapLocked(!map.getContainer().classList.contains("map-locked"));
+      });
+      return lockBar;
+    }
+  });
+  new LockToggle().addTo(map);
+  var locked = false;
+  try { locked = window.localStorage.getItem(LOCK_KEY) === "1"; } catch (e) { locked = false; }
+  setMapLocked(locked, true);
   var collapsed = false;
   try { collapsed = window.localStorage.getItem("copilot-dashboard-sidebar-collapsed") === "1"; } catch (e) { collapsed = false; }
   setSidebarCollapsed(collapsed, true);
