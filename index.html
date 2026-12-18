@@ -2990,7 +2990,7 @@ function setChartStatus(msg) {
   el.style.display = msg ? "" : "none";
 }
 function initChart() {
-  map = L.map($("map"), { zoomControl: true });
+  map = L.map($("map"), { zoomControl: true, zoomSnap: 0.1 });  // fine zoom steps so "Zoom to all" can sit 1.5x in; +/- still step by 1
   // Sidebar toggle under the zoom buttons: hides the sidebar so the chart takes the
   // full width (or, on a phone, so the page ends at the chart). Remembered per browser.
   var SideToggle = L.Control.extend({
@@ -3267,7 +3267,7 @@ function initChart() {
   }
   map.on("moveend zoomend", reportView);
 
-  map.fitBounds(bounds.pad(0.04));
+  fitAllView(bounds.pad(0.04));
   reportView();
   setTimeout(function () { map.invalidateSize(); }, 250);
 }
@@ -3403,11 +3403,17 @@ function selectRoute(i) {
   setSelected(i);
   if (map && routeLayers[i]) map.fitBounds(routeLayers[i].getBounds().pad(0.08));
 }
+// "Zoom to all" (and the opening view): centred on every route, but 50% more
+// zoomed in than a plain fit — 1.5x scale is log2(1.5) ≈ 0.585 zoom levels.
+var ALL_VIEW_SCALE = 1.5;
+function fitAllView(b) {
+  map.setView(b.getCenter(), map.getBoundsZoom(b) + Math.log(ALL_VIEW_SCALE) / Math.LN2);
+}
 function showAll() {
   setSelected(-1);
   if (map) {
     map.closePopup();
-    if (routeBounds) map.fitBounds(routeBounds.pad(0.04));
+    if (routeBounds) fitAllView(routeBounds.pad(0.04));
   }
 }
 function applyWaypoints() {
