@@ -3403,16 +3403,21 @@ function selectRoute(i) {
   setSelected(i);
   if (map && routeLayers[i]) map.fitBounds(routeLayers[i].getBounds().pad(0.08));
 }
-// "Zoom to all" (and the opening view): 1.35x closer than a plain fit of every
-// route (50% in, then 10% back out: 1.5 x 0.9), and shifted east by 30% of
-// the map's width (as if scrolled right).
-var ALL_VIEW_SCALE = 1.5 * 0.9;
-var ALL_VIEW_SHIFT_X = 0.30;
+// "Zoom to all" (and the opening view): a fixed east-west span, from New Haven
+// in the west to about 10 nautical miles off Cape Cod's outer (Atlantic) shore
+// in the east (Chatham/Nauset ~69.94 W; 10 nm at 41.7 N ~ 0.22 deg of longitude).
+// The width sets the zoom; the view is centred north-south on the routes.
+var ALL_VIEW_WEST = -72.92;   // New Haven
+var ALL_VIEW_EAST = -69.72;   // ~10 nm east of the outer Cape
 function fitAllView(b) {
-  var z = map.getBoundsZoom(b) + Math.log(ALL_VIEW_SCALE) / Math.LN2;
-  z = Math.round(z / 0.1) * 0.1;   // match zoomSnap so the shift lands exactly
-  var c = map.project(b.getCenter(), z).add([map.getSize().x * ALL_VIEW_SHIFT_X, 0]);
-  map.setView(map.unproject(c, z), z);
+  var lat = b.getCenter().lat;
+  var span = L.latLngBounds([lat, ALL_VIEW_WEST], [lat, ALL_VIEW_EAST]);
+  var size = map.getSize(), z;
+  // zoom at which the west-east span exactly fills the map's width
+  var w0 = map.project([lat, ALL_VIEW_EAST], 0).x - map.project([lat, ALL_VIEW_WEST], 0).x;
+  z = Math.log(size.x / w0) / Math.LN2;
+  z = Math.floor(z / 0.1) * 0.1;   // snap down so both ends stay in view
+  map.setView(span.getCenter(), z);
 }
 function showAll() {
   setSelected(-1);
