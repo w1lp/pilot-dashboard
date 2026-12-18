@@ -3403,11 +3403,16 @@ function selectRoute(i) {
   setSelected(i);
   if (map && routeLayers[i]) map.fitBounds(routeLayers[i].getBounds().pad(0.08));
 }
-// "Zoom to all" (and the opening view): centred on every route, but 50% more
-// zoomed in than a plain fit — 1.5x scale is log2(1.5) ≈ 0.585 zoom levels.
-var ALL_VIEW_SCALE = 1.5;
+// "Zoom to all" (and the opening view): 1.35x closer than a plain fit of every
+// route (50% in, then 10% back out: 1.5 x 0.9), and shifted east by 30% of
+// the map's width (as if scrolled right).
+var ALL_VIEW_SCALE = 1.5 * 0.9;
+var ALL_VIEW_SHIFT_X = 0.30;
 function fitAllView(b) {
-  map.setView(b.getCenter(), map.getBoundsZoom(b) + Math.log(ALL_VIEW_SCALE) / Math.LN2);
+  var z = map.getBoundsZoom(b) + Math.log(ALL_VIEW_SCALE) / Math.LN2;
+  z = Math.round(z / 0.1) * 0.1;   // match zoomSnap so the shift lands exactly
+  var c = map.project(b.getCenter(), z).add([map.getSize().x * ALL_VIEW_SHIFT_X, 0]);
+  map.setView(map.unproject(c, z), z);
 }
 function showAll() {
   setSelected(-1);
