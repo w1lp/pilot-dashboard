@@ -1366,6 +1366,7 @@ var WAVE_CATALOG = [
 //       Sound's eastern entrance, and Nantucket Harbor)
 //   3 = everything else, straight east to west (Narragansett Bay,
 //       Fall River, Boston, Chatham's Atlantic side, Long Island Sound)
+//   4 = Southwest Florida (Cape Coral / Matlacha Pass), always last
 // So Canal/Buzzards Bay boxes always come before Vineyard/Nantucket
 // Sound boxes, and Providence still comes before The Race/New Haven.
 var TIDE_CATALOG = [
@@ -1384,6 +1385,11 @@ var TIDE_CATALOG = [
   // (hi/lo predictions only, no 6-min curve or live gauge); picker-only.
   { key: "popponesset", label: "Popponesset", id: "8447742", lon: -70.4633, tier: 2 },
   { key: "barnstable", label: "Barnstable", id: "8447335", lon: -70.285, tier: 1 },
+  // Cape Cod Canal tide stations (picker-only): east entrance at Sandwich
+  // Marina (NOAA 8447180) and west end at Buzzards Bay / RR Bridge (8447270).
+  // Predictions only here; the Canal's PORTS sensors are current meters.
+  { key: "canal-east-end-tide", label: "Cape Cod Canal — East End (Sandwich)", id: "8447180", lon: -70.5067, tier: 1 },
+  { key: "canal-west-end-tide", label: "Cape Cod Canal — West End (Buzzards Bay)", id: "8447270", lon: -70.6167, tier: 1 },
   { key: "plymouth", label: "Plymouth", id: "8446493", lon: -70.6617, tier: 1 },
   { key: "provincetown", label: "Provincetown", id: "8446121", lon: -70.18216, tier: 1 },
   { key: "chatham", label: "Chatham", id: "8447435", lon: -69.9511, tier: 3 },
@@ -1391,7 +1397,10 @@ var TIDE_CATALOG = [
   { key: "montauk", label: "Montauk", id: "8510560", lon: -71.95944, tier: 3 },
   { key: "new-london", label: "New London", id: "8461490", lon: -72.09556, tier: 3 },
   { key: "new-haven", label: "New Haven", id: "8465705", lon: -72.9083, tier: 3, ports: "New Haven" },
-  { key: "bridgeport", label: "Bridgeport", id: "8467150", lon: -73.18397, tier: 3 }
+  { key: "bridgeport", label: "Bridgeport", id: "8467150", lon: -73.18397, tier: 3 },
+  // Southwest Florida (tier 4, picker-only, predictions only)
+  { key: "cape-coral-bridge", label: "Cape Coral Bridge, FL", id: "8725451", lon: -81.9333, tier: 4 },
+  { key: "matlacha-pass", label: "Matlacha Pass, FL", id: "8725506", lon: -82.0683, tier: 4 }
 ];
 var CURRENT_CATALOG = [
   { key: "canal-west-end", label: "Cape Cod Canal — West End", id: "ca0101", lon: -70.6249, tier: 1,
